@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Trénink skládání Rubikovy kostky 3×3, simulátor a stopky po jednotlivých fázích.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kostka 3×3">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Kostka 3×3 – trénink</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div>
+          <div class="eyebrow">TRÉNINKOVÁ APLIKACE</div>
+          <h1>Kostka 3×3</h1>
+        </div>
+      </div>
+      <button class="install-help" id="installHelp" type="button" aria-label="Jak přidat aplikaci na plochu">ⓘ <span>Instalace</span></button>
+    </header>
+
+    <nav class="tabs" aria-label="Hlavní navigace">
+      <button class="tab active" data-page="simulator" type="button">Simulátor</button>
+      <button class="tab" data-page="stopwatch" type="button">Stopky</button>
+    </nav>
+
+    <main>
+      <section id="simulator" class="page active-page">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">PROCVIČOVÁNÍ TAHŮ</div>
+            <h2>3D simulátor</h2>
+          </div>
+          <span class="status-pill">Offline připraveno</span>
+        </div>
+
+        <div class="cube-panel">
+          <div class="cube-stage" id="cubeStage" aria-label="3D Rubikova kostka. Tažením otáčej pohledem.">
+            <div class="cube" id="cube" aria-label="Rubikova kostka"></div>
+          </div>
+          <div class="view-hint">Tažením prstem nebo myší otáčej pohledem na kostku</div>
+          <div class="cube-actions">
+            <button class="action-button secondary" id="scrambleBtn" type="button">Zamíchat</button>
+            <button class="action-button secondary" id="undoBtn" type="button">Zpět</button>
+            <button class="action-button secondary" id="resetBtn" type="button">Reset</button>
+          </div>
+        </div>
+
+        <section class="control-section">
+          <div class="subheading">
+            <h3>Ovládání stěn</h3>
+            <span class="muted">Tlačítka nebo klávesnice</span>
+          </div>
+          <div class="move-grid" id="moveGrid">
+            <button class="move-button" data-move="U">U</button><button class="move-button inverse" data-move="U'">U′</button>
+            <button class="move-button" data-move="D">D</button><button class="move-button inverse" data-move="D'">D′</button>
+            <button class="move-button" data-move="L">L</button><button class="move-button inverse" data-move="L'">L′</button>
+            <button class="move-button" data-move="R">R</button><button class="move-button inverse" data-move="R'">R′</button>
+            <button class="move-button" data-move="F">F</button><button class="move-button inverse" data-move="F'">F′</button>
+            <button class="move-button" data-move="B">B</button><button class="move-button inverse" data-move="B'">B′</button>
+          </div>
+          <p class="keyboard-hint">Klávesy <kbd>U</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>B</kbd>; se <kbd>Shift</kbd> opačný směr.</p>
+        </section>
+
+        <section class="training-section">
+          <div class="subheading">
+            <h3>Tréninkové úkoly</h3>
+            <span class="muted">Krátká cvičení</span>
+          </div>
+          <div class="training-list">
+            <article class="training-card">
+              <div class="training-number">01</div>
+              <div class="training-copy">
+                <h4>Přední stěna F / F′</h4>
+                <p>Procvič si otočení přední stěny po směru a proti směru hodinových ručiček.</p>
+                <button class="text-button" data-exercise="front" type="button">Zobrazit postup</button>
+              </div>
+            </article>
+            <article class="training-card">
+              <div class="training-number">02</div>
+              <div class="training-copy">
+                <h4>Vložení hrany do středu</h4>
+                <p>Vyber hranu v horní vrstvě a vlož ji do správného místa v prostřední vrstvě.</p>
+                <button class="text-button" data-exercise="middle" type="button">Zobrazit postup</button>
+              </div>
+            </article>
+            <article class="training-card">
+              <div class="training-number">03</div>
+              <div class="training-copy">
+                <h4>F2L – roh a hrana</h4>
+                <p>Najdi roh a odpovídající hranu, spoj je nad správným slotem a vlož pár.</p>
+                <button class="text-button" data-exercise="f2l" type="button">Zobrazit postup</button>
+              </div>
+            </article>
+          </div>
+          <div class="exercise-detail" id="exerciseDetail" hidden aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section id="stopwatch" class="page" hidden>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">MĚŘENÍ ČASU</div>
+            <h2>Stopky po fázích</h2>
+          </div>
+          <span class="status-pill">7 fází</span>
+        </div>
+
+        <div class="timer-panel">
+          <div class="timer-label">AKTUÁLNÍ FÁZE</div>
+          <h3 id="phaseName">Bílý kříž</h3>
+          <div class="timer-display" id="totalTime">0:00.00</div>
+          <div class="timer-subrow">
+            <span>Čas fáze <strong id="phaseTime">0:00.00</strong></span>
+            <span id="phaseCounter">1 / 7</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <button class="start-button" id="timerButton" type="button">Start</button>
+          <div class="timer-settings">
+            <label class="count-toggle">
+              <input id="countRecord" type="checkbox" checked>
+              <span class="toggle-copy">
+                <strong>Započítat do rekordů</strong>
+                <small>Vypni, pokud chceš čas pouze změřit.</small>
+              </span>
+            </label>
+            <button class="cancel-attempt" id="cancelAttempt" type="button" hidden>Zrušit pokus</button>
+          </div>
+          <p class="space-hint">Na počítači můžeš použít také mezerník.</p>
+        </div>
+
+        <section class="splits-section">
+          <div class="subheading">
+            <h3>Průběh pokusu</h3>
+            <span class="muted" id="attemptStatus">Připraveno</span>
+          </div>
+          <ol class="split-list" id="splitList">
+            <li class="split-empty">Po spuštění se zde zobrazí časy jednotlivých fází.</li>
+          </ol>
+        </section>
+
+        <section class="records-section">
+          <div class="subheading">
+            <h3>Osobní rekordy</h3>
+            <span class="muted">Nejlepší dokončené časy</span>
+          </div>
+          <div class="record-overall">
+            <div>
+              <div class="record-caption">NEJLEPŠÍ CELKOVÝ ČAS</div>
+              <div class="record-value" id="bestOverall">—</div>
+            </div>
+            <div class="record-mark">★</div>
+          </div>
+          <div class="record-grid" id="phaseRecords"></div>
+          <div class="record-actions">
+            <button class="action-button secondary" id="exportRecords" type="button">Exportovat rekordy</button>
+            <button class="action-button secondary" id="importRecordsBtn" type="button">Importovat rekordy</button>
+            <input id="importRecordsFile" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p class="small-note">Rekordy se ukládají v tomto prohlížeči a zařízení. Exportem si je můžeš přenést jinam.</p>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">Kostka 3×3 · Trénuj v klidu, zrychluj postupně.</footer>
+  </div>
+
+  <dialog id="installDialog" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeInstall" type="button" aria-label="Zavřít">×</button>
+      <div class="eyebrow">PŘIDÁNÍ NA PLOCHU</div>
+      <h2>Jak nainstalovat na iPhone</h2>
+      <ol class="install-steps">
+        <li>Otevři tuto stránku v prohlížeči <strong>Safari</strong>.</li>
+        <li>Klepni na tlačítko <strong>Sdílet</strong> (čtvereček se šipkou).</li>
+        <li>Vyber <strong>Přidat na plochu</strong>.</li>
+        <li>Potvrď tlačítkem <strong>Přidat</strong>.</li>
+      </ol>
+      <p class="small-note">Aplikace se pak spouští vlastní ikonou a bez běžného panelu Safari. Pro první načtení a instalaci je potřeba internetové připojení.</p>
+      <button class="start-button" id="doneInstall" type="button">Rozumím</button>
+    </div>
+  </dialog>
+
+  <dialog id="exerciseDialog" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeExercise" type="button" aria-label="Zavřít">×</button>
+      <div class="eyebrow">TRÉNINKOVÝ ÚKOL</div>
+      <h2 id="exerciseTitle">Cvičení</h2>
+      <div id="exerciseBody" class="exercise-modal-body"></div>
+      <button class="start-button" id="doneExercise" type="button">Jdu na to</button>
+    </div>
+  </dialog>
+
+  <script src="./app.js"></script>
+</body>
+</html>
