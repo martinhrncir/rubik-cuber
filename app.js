@@ -317,6 +317,7 @@
       el.appendChild(layer);
       pieces.forEach(node=>layer.appendChild(node));
       f2lAnimating=true;
+      let done=false,fallback=null;
       const finish=()=>{
         if(done)return;
         done=true;clearTimeout(fallback);
@@ -325,13 +326,12 @@
         renderF2lDemo();
         resolve();
       };
-      let done=false;
       const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if(reduced){finish();return;}
       layer.addEventListener("transitionend",event=>{
         if(event.target===layer&&event.propertyName==="transform")finish();
       });
-      const fallback=setTimeout(finish,duration+120);
+      fallback=setTimeout(finish,duration+120);
       requestAnimationFrame(()=>{layer.style.transform="rotate"+def.axis.toUpperCase()+"("+cssAngle+"deg)";});
     });
   }
@@ -428,6 +428,7 @@
   });
   $("f2lPracticeReset").addEventListener("click",resetF2lPractice);
   $("f2lPracticeCheck").addEventListener("click",()=>{
+    if(f2lAnimating||f2lPlaying)return;
     if(isF2lDemoSolved()){
       $("f2lPracticeStatus").className="f2l-practice-status success";
       $("f2lPracticeStatus").textContent="Správně! Dvojice je vložená a kostka je zpět ve vyřešeném stavu. Označ případ jako zvládnutý.";
@@ -453,10 +454,12 @@
   $("f2lDemoReset").addEventListener("click",()=>{if(f2lAnimating||f2lPlaying)return;clearTimeout(f2lPlaybackTimer);if(!$("f2lPracticePanel").hidden){resetF2lPractice();}else{resetF2lDemoState();}});
   $("f2lRandom").addEventListener("click",()=>{const available=f2lCatalog.filter(item=>!f2lProgress[item.id]);const list=available.length?available:f2lCatalog;openF2lCase(list[Math.floor(Math.random()*list.length)].id);});
   $("f2lPractice").addEventListener("click",()=>{
+    if(f2lAnimating||f2lPlaying)return;
     $("f2lStepCard").hidden=true;$("f2lMovesWrap").hidden=true;$("f2lPracticePanel").hidden=false;
     $("f2lPractice").hidden=true;$("f2lReveal").hidden=false;resetF2lPractice();
   });
   $("f2lReveal").addEventListener("click",()=>{
+    if(f2lAnimating||f2lPlaying)return;
     $("f2lPracticePanel").hidden=true;$("f2lStepCard").hidden=false;$("f2lMovesWrap").hidden=false;
     $("f2lPractice").hidden=false;$("f2lReveal").hidden=true;f2lStep=0;showF2lStep();
   });
