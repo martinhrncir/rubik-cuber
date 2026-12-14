@@ -315,15 +315,70 @@
     const run=()=>{if(f2lStep>=f2lActive.moves.length)return;f2lStep++;showF2lStep();f2lPlaybackTimer=setTimeout(run,650);};
     f2lPlaybackTimer=setTimeout(run,350);
   }
+  let f2lPracticeHistory=[],f2lPracticeMoves=[];
+  const practiceNotation=["U","U'","U2","R","R'","R2","L","L'","L2","F","F'","F2","D","D'","D2","B","B'","B2"];
+  practiceNotation.forEach(move=>{
+    const button=document.createElement("button");button.type="button";button.textContent=move.replace("'","′");
+    button.addEventListener("click",()=>applyF2lPracticeMove(move));
+    $("f2lPracticeMoveGrid").appendChild(button);
+  });
+  function resetF2lPractice(){
+    clearTimeout(f2lPlaybackTimer);f2lPracticeHistory=[];f2lPracticeMoves=[];
+    f2lDemoCube=makeF2lCaseCube(f2lActive);renderF2lDemo();
+    $("f2lPracticeStatus").className="f2l-practice-status";
+    $("f2lPracticeStatus").textContent="Čekám na tvůj první tah.";
+  }
+  function applyF2lPracticeMove(move){
+    f2lPracticeHistory.push(f2lDemoCube.map(p=>({x:p.x,y:p.y,z:p.z,stickers:{...p.stickers}})));
+    f2lPracticeMoves.push(move);rotateF2lCube(f2lDemoCube,move);renderF2lDemo();
+    $("f2lPracticeStatus").className="f2l-practice-status";
+    $("f2lPracticeStatus").textContent="Tahy: "+f2lPracticeMoves.join(" ")+" · celkem "+f2lPracticeMoves.length;
+  }
+  function isF2lDemoSolved(){
+    const colorsByFace={U:new Set(),D:new Set(),F:new Set(),B:new Set(),R:new Set(),L:new Set()};
+    for(const piece of f2lDemoCube)for(const [face,color] of Object.entries(piece.stickers))colorsByFace[face].add(color);
+    return Object.values(colorsByFace).every(colors=>colors.size===1);
+  }
+  $("f2lPracticeUndo").addEventListener("click",()=>{
+    if(!f2lPracticeHistory.length)return;
+    f2lDemoCube=f2lPracticeHistory.pop();f2lPracticeMoves.pop();renderF2lDemo();
+    $("f2lPracticeStatus").textContent=f2lPracticeMoves.length?"Tahy: "+f2lPracticeMoves.join(" ")+" · celkem "+f2lPracticeMoves.length:"Čekám na tvůj první tah.";
+    $("f2lPracticeStatus").className="f2l-practice-status";
+  });
+  $("f2lPracticeReset").addEventListener("click",resetF2lPractice);
+  $("f2lPracticeCheck").addEventListener("click",()=>{
+    if(isF2lDemoSolved()){
+      $("f2lPracticeStatus").className="f2l-practice-status success";
+      $("f2lPracticeStatus").textContent="Správně! Dvojice je vložená a kostka je zpět ve vyřešeném stavu. Označ případ jako zvládnutý.";
+    }else{
+      $("f2lPracticeStatus").className="f2l-practice-status error";
+      $("f2lPracticeStatus").textContent="Ještě to není ono. Zkontroluj orientaci rohu a hrany i cílový slot, nebo vrať poslední tah.";
+    }
+  });
+  let f2lDrag=false,f2lDragX=0,f2lDragY=0;
+  $("f2lDemoStage").addEventListener("pointerdown",e=>{f2lDrag=true;f2lDragX=e.clientX;f2lDragY=e.clientY;$("f2lDemoStage").setPointerCapture(e.pointerId);});
+  $("f2lDemoStage").addEventListener("pointermove",e=>{
+    if(!f2lDrag)return;const dx=e.clientX-f2lDragX,dy=e.clientY-f2lDragY;f2lDragX=e.clientX;f2lDragY=e.clientY;
+    viewY+=dx*.65;viewX=Math.max(-85,Math.min(85,viewX-dy*.55));renderF2lDemo();
+  });
+  const endF2lDrag=()=>{f2lDrag=false;};
+  $("f2lDemoStage").addEventListener("pointerup",endF2lDrag);
+  $("f2lDemoStage").addEventListener("pointercancel",endF2lDrag);
   $("f2lPrev").addEventListener("click",()=>{if(f2lStep>0){f2lStep--;showF2lStep();}});
   $("f2lNext").addEventListener("click",()=>{f2lStep=f2lStep===f2lActive.moves.length?0:f2lStep+1;showF2lStep();});
   $("f2lBack").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;renderF2lCatalog();});
   $("f2lMarkDone").addEventListener("click",()=>{if(!f2lActive)return;f2lProgress[f2lActive.id]=true;saveF2lProgress();$("f2lMarkDone").hidden=true;renderF2lCatalog();});
   $("f2lPlay").addEventListener("click",playF2lSequence);
-  $("f2lDemoReset").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);f2lStep=0;showF2lStep();});
+  $("f2lDemoReset").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);if(!$("f2lPracticePanel").hidden){resetF2lPractice();}else{f2lStep=0;showF2lStep();}});
   $("f2lRandom").addEventListener("click",()=>{const available=f2lCatalog.filter(item=>!f2lProgress[item.id]);const list=available.length?available:f2lCatalog;openF2lCase(list[Math.floor(Math.random()*list.length)].id);});
-  $("f2lPractice").addEventListener("click",()=>{$("f2lMovesWrap").hidden=true;$("f2lReveal").hidden=false;});
-  $("f2lReveal").addEventListener("click",()=>{$("f2lMovesWrap").hidden=false;$("f2lReveal").hidden=true;});
+  $("f2lPractice").addEventListener("click",()=>{
+    $("f2lStepCard").hidden=true;$("f2lMovesWrap").hidden=true;$("f2lPracticePanel").hidden=false;
+    $("f2lPractice").hidden=true;$("f2lReveal").hidden=false;resetF2lPractice();
+  });
+  $("f2lReveal").addEventListener("click",()=>{
+    $("f2lPracticePanel").hidden=true;$("f2lStepCard").hidden=false;$("f2lMovesWrap").hidden=false;
+    $("f2lPractice").hidden=false;$("f2lReveal").hidden=true;f2lStep=0;showF2lStep();
+  });
   $("f2lShowCatalog").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;});
   renderF2lCatalog();
 
