@@ -230,7 +230,7 @@
 `.trim().split("\n").map(line=>{
     const [id,description,algorithm]=line.split("|");
     const number=Number(id);
-    const group=number<=8?"Bílá nahoře":number<=16?"Oba dílky nahoře · nálepky U rozdílné":number<=24?"Oba dílky nahoře · nálepky U stejné":number<=30?"Hrana už je ve slotu":number<=36?"Roh už je ve slotu":"Oba dílky už jsou ve slotu";
+    const group=number<=16?"Bílá na boku · oba dílky nahoře":number<=24?"Bílá nahoře · oba dílky nahoře":number<=30?"Hrana už je ve slotu":number<=36?"Roh už je ve slotu":"Oba dílky už jsou ve slotech";
     return {id,group,title:"F2L "+id+" · "+description,level:number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu",moves:algorithm.split(/\s+/),algorithm,description};
   });
   const f2lCatalog = F2L_CASES;
@@ -241,12 +241,11 @@
   let f2lDemoCube=createSolvedCube(),f2lPlaybackTimer=null;
   try{f2lProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"{}");}catch{f2lProgress={};}
   const F2L_GROUP_HINTS={
-    "Bílá nahoře":"Bílá nálepka rohu míří nahoru. To je nejobtížnější orientace: nejprve roh nakloň do strany, potom nastav hranu a dílky znovu spoj.",
-    "Oba dílky nahoře · nálepky U rozdílné":"Oba dílky jsou nahoře a horní nálepky rohu a hrany mají rozdílné barvy. Sleduj, zda bílá míří dopředu nebo doprava a jak se dotýkají barvy obou dílků.",
-    "Oba dílky nahoře · nálepky U stejné":"Oba dílky jsou nahoře a barvy na horní straně se shodují. Podle polohy hrany vyber vhodné spojení.",
+    "Bílá na boku · oba dílky nahoře":"Bílá nálepka rohu míří dopředu nebo doprava. Najdi odpovídající hranu a sleduj, zda se barevné strany obou dílků mohou spojit přímo, nebo je potřeba jeden dílek nejprve odsunout.",
+    "Bílá nahoře · oba dílky nahoře":"Bílá nálepka rohu míří ke stropu. Nejdřív roh nakloň do strany, potom nastav hranu a dílky znovu spoj.",
     "Hrana už je ve slotu":"Hrana už leží ve střední vrstvě. Uvolni ji z jejího slotu, spoj ji s odpovídajícím rohem a oba dílky zasuň společně.",
     "Roh už je ve slotu":"Roh už sedí dole. Vytáhni ho zpět do horní vrstvy, aniž bys zbytečně rozhodil hotový kříž, a vytvoř pár s hranou.",
-    "Oba dílky už jsou ve slotu":"Roh i hrana jsou ve spodních dvou vrstvách, ale netvoří správný pár. Vytáhni je, oprav orientaci a vlož je společně."
+    "Oba dílky už jsou ve slotech":"Roh i hrana jsou ve spodních dvou vrstvách, ale netvoří správný pár. Vytáhni je, oprav orientaci a vlož je společně."
   };
   function saveF2lProgress(){localStorage.setItem(F2L_PROGRESS_KEY,JSON.stringify(f2lProgress));}
   function renderF2lCatalog(){
@@ -269,18 +268,25 @@
     U:{axis:"y",layers:[1],q:-1},D:{axis:"y",layers:[-1],q:1},R:{axis:"x",layers:[1],q:-1},L:{axis:"x",layers:[-1],q:1},F:{axis:"z",layers:[1],q:-1},B:{axis:"z",layers:[-1],q:1},
     M:{axis:"x",layers:[0],q:1},E:{axis:"y",layers:[0],q:1},S:{axis:"z",layers:[0],q:-1},
     r:{axis:"x",layers:[1,0],q:-1},l:{axis:"x",layers:[-1,0],q:1},u:{axis:"y",layers:[1,0],q:-1},d:{axis:"y",layers:[-1,0],q:1},f:{axis:"z",layers:[1,0],q:-1},b:{axis:"z",layers:[-1,0],q:1},
-    x:{axis:"x",layers:[-1,0,1],q:-1},y:{axis:"y",layers:[-1,0,1],q:-1},z:{axis:"z",layers:[-1,0,1],q:-1}
+    x:{axis:"x",layers:[-1,0,1],q:-1,whole:true},y:{axis:"y",layers:[-1,0,1],q:-1,whole:true},z:{axis:"z",layers:[-1,0,1],q:-1,whole:true}
   };
+  function f2lPieceMovesWithTurn(piece,def){
+    if(!def.layers.includes(piece[def.axis]))return false;
+    // Fixed-center representation: slice and wide turns move edges/corners, not face centers.
+    // Only x/y/z whole-cube rotations move the centers as well.
+    return !!def.whole||Object.keys(piece.stickers).length!==1;
+  }
   function rotateF2lCube(target,move){
     const base=move[0],def=F2L_MOVE_DEF[base];if(!def)throw new Error("Nepodporovaný tah F2L: "+move);
     const turns=move.includes("2")?2:1,q=move.includes("'")?-def.q:def.q;
-    for(let t=0;t<turns;t++)for(const p of target)if(def.layers.includes(p[def.axis]))rotatePiece(p,def.axis,q);
+    for(let t=0;t<turns;t++)for(const p of target)if(f2lPieceMovesWithTurn(p,def))rotatePiece(p,def.axis,q);
   }
   function createF2lSolvedCube(){
-    return createSolvedCube().map(piece=>{
-      const stickers={};for(const [face,color] of Object.entries(piece.stickers))stickers[face]=color==="white"?"yellow":color==="yellow"?"white":color;
-      return {...piece,stickers};
-    });
+    const target=createSolvedCube();
+    // Put the white face on the bottom by physically rotating the solved cube 180° around X.
+    // This preserves the handedness of all six center colors.
+    for(const piece of target){rotatePiece(piece,"x",1);rotatePiece(piece,"x",1);}
+    return target;
   }
   function makeF2lCaseCube(item){const target=createF2lSolvedCube();inverseF2lMoves(item.moves).forEach(move=>rotateF2lCube(target,move));return target;}
   let f2lAnimating=false,f2lPlaying=false,f2lPlaybackToken=0;
@@ -301,7 +307,11 @@
       const def=F2L_MOVE_DEF[move[0]];
       if(!def){rotateF2lCube(f2lDemoCube,move);renderF2lDemo();resolve();return;}
       const el=$("f2lCube");
-      const pieces=[...el.querySelectorAll(".cubie")].filter(node=>def.layers.includes(Number(node.dataset[def.axis])));
+      const pieces=[...el.querySelectorAll(".cubie")].filter(node=>{
+        const index=Number(node.dataset.pieceIndex);
+        const piece=f2lDemoCube[index];
+        return piece&&f2lPieceMovesWithTurn(piece,def);
+      });
       if(!pieces.length){rotateF2lCube(f2lDemoCube,move);renderF2lDemo();resolve();return;}
       const turns=move.includes("2")?2:1;
       const direction=move.includes("'")?-def.q:def.q;
