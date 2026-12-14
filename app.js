@@ -307,7 +307,7 @@
     clearTimeout(f2lPlaybackTimer);f2lActive=f2lCatalog.find(item=>item.id===id);f2lStep=0;
     $("f2lLesson").hidden=false;$("f2lCatalogWrap").hidden=true;$("f2lLessonTitle").textContent=f2lActive.title;
     $("f2lLessonGoal").textContent="Vyřeš přední pravý F2L slot. Drž bílý kříž dole a žlutou stěnu nahoře.";
-    $("f2lMovesWrap").hidden=false;$("f2lReveal").hidden=true;$("f2lMarkDone").hidden=!!f2lProgress[id];showF2lStep();
+    $("f2lMovesWrap").hidden=false;$("f2lPracticePanel").hidden=true;$("f2lStepCard").hidden=false;$("f2lPractice").hidden=false;$("f2lPlay").hidden=false;$("f2lReveal").hidden=true;$("f2lMarkDone").hidden=!!f2lProgress[id];showF2lStep();
     $("f2lLesson").scrollIntoView({behavior:"smooth",block:"start"});
   }
   function playF2lSequence(){
