@@ -319,18 +319,31 @@
   };
   function saveF2lProgress(){localStorage.setItem(F2L_PROGRESS_KEY,JSON.stringify(f2lProgress));}
   function renderF2lThumbnail(item){
-    const preview=document.createElement("span");preview.className="f2l-case-preview";preview.setAttribute("aria-hidden","true");
-    const mini=document.createElement("span");mini.className="cube f2l-thumb-cube";
+    const preview=document.createElement("div");
+    preview.className="f2l-case-preview";
+    preview.setAttribute("aria-hidden","true");
+    const mini=document.createElement("div");
+    mini.className="cube f2l-thumb-cube";
+    // Position the full-size 3D model by its center, then scale it into the preview window.
+    Object.assign(mini.style,{
+      position:"absolute",left:"50%",top:"50%",width:"168px",height:"168px",
+      marginLeft:"-84px",marginTop:"-84px",display:"block",
+      transformStyle:"preserve-3d",transformOrigin:"50% 50%",
+      transform:"rotateX(-25deg) rotateY(-35deg) scale(.31)",
+      transition:"none",pointerEvents:"none"
+    });
     const state=makeF2lCaseCube(item);
     state.forEach(piece=>{
-      const cubie=document.createElement("span");cubie.className="cubie";
+      const cubie=document.createElement("div");
+      cubie.className="cubie";
       cubie.style.transform="translate3d("+(piece.x*57)+"px,"+(-piece.y*57)+"px,"+(piece.z*57)+"px)";
       for(const [face,color] of Object.entries(piece.stickers)){
-        const sticker=document.createElement("span");sticker.className="sticker "+face.toLowerCase()+" color-"+color;cubie.appendChild(sticker);
+        const sticker=document.createElement("div");
+        sticker.className="sticker "+face.toLowerCase()+" color-"+color;
+        cubie.appendChild(sticker);
       }
       mini.appendChild(cubie);
     });
-    mini.style.setProperty("--view-x","-25deg");mini.style.setProperty("--view-y","-35deg");
     preview.appendChild(mini);
     return preview;
   }
