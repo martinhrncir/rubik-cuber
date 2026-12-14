@@ -186,52 +186,53 @@
   // F2L trainer: isolated teaching cube, guided examples and local mastery tracking.
   const F2L_PROGRESS_KEY = "kostka-3x3-f2l-progress-v1";
   const F2L_CASES = `
-01|Oba dílky nahoře · bílá na boku|R U R'
-02|Oba dílky nahoře · bílá na boku|F' U' F
-03|Oba dílky nahoře · bílá na boku|U R U' R'
-04|Oba dílky nahoře · bílá na boku|U' F' U F
-05|Oba dílky nahoře · bílá na boku|F' U F U2 R U R'
-06|Oba dílky nahoře · bílá na boku|R U' R' U2 F' U' F
-07|Oba dílky nahoře · bílá na boku|R' U2 R2 U R2 U R
-08|Oba dílky nahoře · bílá na boku|R2 U2 F R2 F' U2 R2
-09|Oba dílky nahoře · bílá na boku|R U R2 F R F2 U' F
-10|Oba dílky nahoře · bílá na boku|U' R U' R' U F' U' F
-11|Oba dílky nahoře · bílá na boku|U' R U R' U2 R U' R'
-12|Oba dílky nahoře · bílá na boku|R' U' R F R' F' U R
-13|Oba dílky nahoře · bílá na boku|U' R U2 R' U2 R U' R'
-14|Oba dílky nahoře · bílá na boku|U' R U' R' U R U R'
-15|Oba dílky nahoře · bílá na boku|U' R U R' U R U R'
-16|Oba dílky nahoře · bílá na boku|U' R U2 R' U F' U' F
-17|Oba dílky nahoře · bílá nahoru|U2 R U R' F' U' F
-18|Oba dílky nahoře · bílá nahoru|R U' R' U2 R U R'
-19|Oba dílky nahoře · bílá nahoru|F' U2 F U F' U' F
-20|Oba dílky nahoře · bílá nahoru|U' F' U2 F2 R' F' R
-21|Oba dílky nahoře · bílá nahoru|R U2 R' U' R U R'
-22|Oba dílky nahoře · bílá nahoru|U R U2 R' U R U' R'
-23|Oba dílky nahoře · bílá nahoru|U2 R2 U2 R' U' R U' R2
-24|Oba dílky nahoře · bílá nahoru|F U R U' R' F' R U' R'
-25|Hrana už je ve slotu|R U' R' F' U2 F
-26|Hrana už je ve slotu|R2 U R2 U R2 U2 R2
-27|Hrana už je ve slotu|U R U R' U2 R U R'
-28|Hrana už je ve slotu|U' R U R' U F' U' F
-29|Hrana už je ve slotu|U' R U' R' U2 R U' R'
-30|Hrana už je ve slotu|U F' U' F U' R U R'
-31|Roh už je ve slotu|R U' R' F' U' F
-32|Roh už je ve slotu|R U2 R' F' U2 F
-33|Roh už je ve slotu|R U' R' U R U' R'
-34|Roh už je ve slotu|R U' R' F R' F' R
-35|Roh už je ve slotu|R U R' U' R U R'
-36|Roh už je ve slotu|R' F R F' R U R'
-37|Oba dílky už jsou ve slotech|R U' R U2 F R2 F' U2 R2
-38|Oba dílky už jsou ve slotech|R U2 R U R' U R U2 R2
-39|Oba dílky už jsou ve slotech|R2 U2 R' U' R U' R' U2 R'
-40|Oba dílky už jsou ve slotech|R U F R U R' U' F' R'
-41|Oba dílky už jsou ve slotech|R F U R U' R' F' U' R'
+01|Bílá nahoře · hrana vlevo, přední barva nahoře|U2 R U R' U R U' R'
+02|Bílá nahoře · hrana vzadu, pravá barva nahoře|F' L' U2 L F
+03|Bílá nahoře · hrana vzadu, přední barva nahoře|U R U2 R' U R U' R'
+04|Bílá nahoře · hrana vlevo, pravá barva nahoře|y U' L' U2 L U' L' U L
+05|Bílá nahoře · hrana vpředu, přední barva nahoře|U F R' F' R U R U R'
+06|Bílá nahoře · hrana vpravo, pravá barva nahoře|F U R U' R' F' R U' R'
+07|Bílá nahoře · hrana vpravo, přední barva nahoře|R U2 R' U' R U R'
+08|Bílá nahoře · hrana vpředu, pravá barva nahoře|y L' U2 L U L' U' L
+09|Bílá vpravo · hrana vzadu, přední barva nahoře|R U R'
+10|Bílá vpředu · hrana vlevo, pravá barva nahoře|y L' U' L
+11|Bílá vpravo · hrana vlevo, přední barva nahoře|U' R U R' U R U R'
+12|Bílá vpředu · hrana vzadu, pravá barva nahoře|y U L' U' L U' L' U' L
+13|Bílá vpravo · hrana vpředu, přední barva nahoře|R' U2 R2 U R2 U R
+14|Bílá vpředu · hrana vpravo, pravá barva nahoře|L U2 L2 U' L2 U' L'
+15|Bílá vpravo · hrana vpravo, přední barva nahoře|U' R U' R' U R U R'
+16|Bílá vpředu · hrana vpředu, pravá barva nahoře|y U L' U L U' L' U' L
+17|Bílá vpravo · hrana vpředu, pravá barva nahoře|y U' L' U L
+18|Bílá vpředu · hrana vpravo, přední barva nahoře|U R U' R'
+19|Bílá vpravo · hrana vzadu, pravá barva nahoře|r' U2 R2 U R2 U r
+20|Bílá vpředu · hrana vlevo, přední barva nahoře|U' R U2 R' U2 R U' R'
+21|Bílá vpředu · hrana vzadu, přední barva nahoře|U' R U R' U2 R U' R'
+22|Bílá vpravo · hrana vlevo, pravá barva nahoře|U' r U' R' U R U r'
+23|Bílá vpředu · hrana vpředu, přední barva nahoře|M U L F' L' U' M' F
+24|Bílá vpravo · hrana vpravo, pravá barva nahoře|R U' R' y U2 L' U' L
+25|Hrana ve slotu · správně orientovaná, bílá vpravo|U R U R' U2 R U R'
+26|Hrana ve slotu · správně orientovaná, bílá vpředu|U' R U' R' U2 R U' R'
+27|Hrana ve slotu · převrácená, bílá vpravo|U F' U' F U' R U R'
+28|Hrana ve slotu · převrácená, bílá vpředu|U2 R U R' F R' F' R
+29|Hrana ve slotu · správně orientovaná, bílá nahoře|U R U' R' U R U' R' U R U' R'
+30|Hrana ve slotu · převrácená, bílá nahoře|R U' R' F' U2 F
+31|Roh ve slotu · bílá vpravo|R U R' U' R U R'
+32|Roh ve slotu · bílá vpředu|R' F R F' R' F R F'
+33|Roh ve slotu · bílá vpředu, hrana vpravo|R U' R' U R U' R'
+34|Roh ve slotu · bílá vpravo, hrana vpředu|y L' U L U' L' U L
+35|Roh ve slotu · bílá dole, hrana vpravo|R' F' R U R U' R' F
+36|Roh ve slotu · bílá dole, hrana vpředu|U R U' R' F R' F' R
+37|Oba dílky ve slotu · bílá vpravo, hrana správně|R U' R' U R U2 R' U R U' R'
+38|Oba dílky ve slotu · bílá vpředu, hrana správně|R U' R' U' R U R' U2 R U' R'
+39|Oba dílky ve slotu · bílá vpravo, hrana převrácená|R U' R' F' L' U2 L F
+40|Oba dílky ve slotu · bílá vpředu, hrana převrácená|F' L' U2 L F R U R'
+41|Oba dílky ve slotu · bílá dole, hrana převrácená|R2 U2 F R2 F' U2 R' U R'
 `.trim().split("\n").map(line=>{
-    const [id,group,algorithm]=line.split("|");
-    return {id,group,title:"F2L "+id,level:id<="16"?"Základní párování":id<="24"?"Bílá nálepka nahoře":"Dílky v nesprávné vrstvě",moves:algorithm.split(" "),algorithm};
+    const [id,description,algorithm]=line.split("|");
+    const number=Number(id);
+    const group=number<=8?"Bílá nahoře":number<=16?"Oba dílky nahoře · barvy U rozdílné":number<=24?"Oba dílky nahoře · barvy U stejné":number<=30?"Hrana už je ve slotu":number<=36?"Roh už je ve slotu":"Oba dílky už jsou ve slotu";
+    return {id,group,title:"F2L "+id+" · "+description,level:number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu",moves:algorithm.split(/\s+/),algorithm,description};
   });
-  const f2lCatalog=F2L_CASES;
   function inverseF2lMoves(moves){
     return [...moves].reverse().map(move=>move.endsWith("2")?move:move.endsWith("'")?move.slice(0,-1):move+"'"); 
   }
