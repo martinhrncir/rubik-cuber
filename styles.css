@@ -123,3 +123,16 @@ kbd{font:700 10px "DM Sans",sans-serif;border:1px solid #465673;background:#1a26
 .f2l-wide{display:block;width:100%;margin:9px 0}
 .f2l-wide[hidden]{display:none}
 @media(max-width:390px){.f2l-case-grid{grid-template-columns:1fr}.tab{font-size:12px;padding:10px 4px}}
+
+
+.f2l-demo-stage{cursor:grab;touch-action:none}.f2l-demo-stage:active{cursor:grabbing}
+.f2l-practice-panel{background:#121d30;border:1px solid #39516a;border-radius:15px;padding:15px;margin:12px 0}
+.f2l-practice-panel[hidden]{display:none}
+.f2l-practice-description{font-size:11px;line-height:1.55;color:#aab8cc;margin:7px 0 12px}
+.f2l-practice-moves{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.f2l-practice-moves button{min-width:0;border:1px solid #40516c;border-radius:8px;background:#253750;padding:9px 2px;font-size:12px;font-weight:800}
+.f2l-practice-moves button:nth-child(even){background:#1a263b;color:#b9c9df}
+.f2l-practice-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.f2l-practice-actions button{font-size:10px;padding:9px 3px}
+.f2l-practice-status{font-size:11px;line-height:1.5;color:#b6c5d8;margin:11px 1px 0;min-height:18px}
+.f2l-practice-status.success{color:#a8efc5}.f2l-practice-status.error{color:#ffc1bd}
