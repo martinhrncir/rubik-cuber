@@ -64,63 +64,131 @@
     }
     piece.x=pos[0]; piece.y=pos[1]; piece.z=pos[2]; piece.stickers=next;
   }
-  function applyMove(move, save=true) {
-    const face = move[0].toUpperCase();
-    const def = MOVE_DEF[face];
-    if (!def) return;
-    if (save) history.push(cloneCube(cube));
-    const turns = move.includes("2") ? 2 : 1;
-    const q = move.includes("'") ? -def.q : def.q;
-    for (let t=0;t<turns;t++) {
-      for (const piece of cube) {
-        if (piece[def.axis]===def.layer) rotatePiece(piece,def.axis,q);
-      }
-    }
-    renderCube();
+  let simulatorBusy=false;
+  function setSimulatorBusy(busy){
+    simulatorBusy=busy;
+    document.querySelectorAll("#moveGrid button, #scrambleBtn, #undoBtn, #resetBtn").forEach(button=>{
+      button.disabled=busy;
+    });
+    cubeEl.classList.toggle("is-turning",busy);
   }
-  function renderCube() {
-    cubeEl.innerHTML = "";
-    const step = 57;
-    const offset = 27;
-    for (const p of cube) {
-      const cubie = document.createElement("div");
-      cubie.className = "cubie";
-      cubie.style.transform = `translate3d(${p.x*step}px,${-p.y*step}px,${p.z*step}px)`;
-      for (const [face,color] of Object.entries(p.stickers)) {
-        const sticker = document.createElement("div");
-        sticker.className = `sticker ${face.toLowerCase()} color-${color}`;
+  function commitMove(move){
+    const face=move[0].toUpperCase(),def=MOVE_DEF[face];
+    if(!def)return;
+    const turns=move.includes("2")?2:1;
+    const q=move.includes("'")?-def.q:def.q;
+    for(let t=0;t<turns;t++)for(const piece of cube){
+      if(piece[def.axis]===def.layer)rotatePiece(piece,def.axis,q);
+    }
+  }
+  function animateCubeMove(move,duration=270){
+    return new Promise(resolve=>{
+      const face=move[0].toUpperCase(),def=MOVE_DEF[face];
+      if(!def){resolve();return;}
+      const pieces=[...cubeEl.querySelectorAll(".cubie")].filter(node=>{
+        const index=Number(node.dataset.pieceIndex);
+        const piece=cube[index];
+        return piece&&piece[def.axis]===def.layer;
+      });
+      if(!pieces.length){commitMove(move);renderCube();resolve();return;}
+      const turns=move.includes("2")?2:1;
+      const direction=move.includes("'")?-def.q:def.q;
+      const angle=direction*90*turns*(def.axis==="y"?1:-1);
+      const turnDuration=duration*(turns===2?1.45:1);
+      const layer=document.createElement("div");
+      layer.className="f2l-turn-layer simulator-turn-layer";
+      layer.style.transformOrigin="84px 84px 0px";
+      layer.style.transform="rotate"+def.axis.toUpperCase()+"(0deg)";
+      layer.style.transitionDuration=turnDuration+"ms";
+      cubeEl.appendChild(layer);
+      pieces.forEach(node=>layer.appendChild(node));
+      let done=false,fallback=null;
+      const finish=()=>{
+        if(done)return;
+        done=true;clearTimeout(fallback);
+        commitMove(move);
+        renderCube();
+        resolve();
+      };
+      const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if(reduced){finish();return;}
+      layer.addEventListener("transitionend",event=>{
+        if(event.target===layer&&event.propertyName==="transform")finish();
+      });
+      fallback=setTimeout(finish,turnDuration+150);
+      // Force the initial transform to be painted before triggering the transition.
+      void layer.offsetWidth;
+      requestAnimationFrame(()=>{layer.style.transform="rotate"+def.axis.toUpperCase()+"("+angle+"deg)";});
+    });
+  }
+  async function runSimulatorMoves(moves,duration=270){
+    if(simulatorBusy)return false;
+    setSimulatorBusy(true);
+    try{
+      for(const move of moves)await animateCubeMove(move,duration);
+      return true;
+    }finally{
+      setSimulatorBusy(false);
+    }
+  }
+  function applyMove(move,save=true){
+    if(simulatorBusy)return;
+    if(save)history.push({state:cloneCube(cube),moves:[move]});
+    runSimulatorMoves([move],270);
+  }
+  function renderCube(){
+    cubeEl.innerHTML="";
+    const step=57;
+    cube.forEach((p,index)=>{
+      const cubie=document.createElement("div");
+      cubie.className="cubie";
+      cubie.dataset.pieceIndex=String(index);
+      cubie.style.transform=`translate3d(${p.x*step}px,${-p.y*step}px,${p.z*step}px)`;
+      for(const [face,color] of Object.entries(p.stickers)){
+        const sticker=document.createElement("div");
+        sticker.className=`sticker ${face.toLowerCase()} color-${color}`;
         cubie.appendChild(sticker);
       }
       cubeEl.appendChild(cubie);
-    }
+    });
     cubeEl.style.setProperty("--view-x",`${viewX}deg`);
     cubeEl.style.setProperty("--view-y",`${viewY}deg`);
   }
 
-  document.querySelectorAll("[data-move]").forEach(button => {
-    button.addEventListener("click", () => applyMove(button.dataset.move));
+  document.querySelectorAll("[data-move]").forEach(button=>{
+    button.addEventListener("click",()=>applyMove(button.dataset.move));
   });
-  $("scrambleBtn").addEventListener("click", () => {
-    history.push(cloneCube(cube));
-    let previous = "";
-    const faces = Object.keys(MOVE_DEF);
-    for (let i=0;i<22;i++) {
-      let face = faces[Math.floor(Math.random()*faces.length)];
-      while (face===previous) face=faces[Math.floor(Math.random()*faces.length)];
+  $("scrambleBtn").addEventListener("click",async()=>{
+    if(simulatorBusy)return;
+    let previous="";
+    const faces=Object.keys(MOVE_DEF),moves=[];
+    for(let i=0;i<22;i++){
+      let face=faces[Math.floor(Math.random()*faces.length)];
+      while(face===previous)face=faces[Math.floor(Math.random()*faces.length)];
       previous=face;
-      applyMove(face+(Math.random()<0.5?"'":""),false);
+      moves.push(face+(Math.random()<0.5?"'":""));
     }
+    history.push({state:cloneCube(cube),moves});
+    await runSimulatorMoves(moves,145);
   });
-  $("undoBtn").addEventListener("click", () => {
-    if (!history.length) return;
-    cube=history.pop();
+  $("undoBtn").addEventListener("click",async()=>{
+    if(simulatorBusy||!history.length)return;
+    const previous=history.pop();
+    const inverse=previous.moves.slice().reverse().map(move=>
+      move.includes("2")?move:move.includes("'")?move.slice(0,-1):move+"'"
+    );
+    await runSimulatorMoves(inverse,190);
+    // Restore the exact previous snapshot to avoid accumulated numerical/state drift.
+    cube=cloneCube(previous.state);
     renderCube();
   });
-  $("resetBtn").addEventListener("click", () => {
-    cube=createSolvedCube(); history=[]; renderCube();
+  $("resetBtn").addEventListener("click",()=>{
+    if(simulatorBusy)return;
+    cube=createSolvedCube();history=[];renderCube();
   });
 
   cubeStage.addEventListener("pointerdown", e => {
+    if(simulatorBusy)return;
     dragging=true; dragX=e.clientX; dragY=e.clientY;
     cubeStage.setPointerCapture(e.pointerId);
   });
@@ -593,7 +661,7 @@
       const key=e.key.toUpperCase();
       if(MOVE_DEF[key]){e.preventDefault();applyF2lPracticeMove(key+(e.shiftKey?"'":""));return;}
     }
-    if(!$("simulator").hidden && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
+    if(!$("simulator").hidden && !simulatorBusy && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
       const key=e.key.toUpperCase();
       if(MOVE_DEF[key]){e.preventDefault();applyMove(key+(e.shiftKey?"'":""));}
     }
