@@ -2,6 +2,9 @@
 
 Toto je samostatná, instalovatelná webová aplikace (PWA). Nevyžaduje přihlášení do ChatGPT ani backend.
 
+https://martinhrncir.github.io/rubik-cuber/
+
+
 ## Co obsahuje
 - 3D simulátor kostky 3×3 s ovládáním U, D, L, R, F, B a opačnými tahy
 - otáčení pohledu tažením prstem nebo myší
