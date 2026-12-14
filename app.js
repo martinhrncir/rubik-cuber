@@ -318,6 +318,22 @@
     "Oba dílky už jsou ve slotech":"Roh i hrana jsou ve spodních dvou vrstvách, ale netvoří správný pár. Vytáhni je, oprav orientaci a vlož je společně."
   };
   function saveF2lProgress(){localStorage.setItem(F2L_PROGRESS_KEY,JSON.stringify(f2lProgress));}
+  function renderF2lThumbnail(item){
+    const preview=document.createElement("span");preview.className="f2l-case-preview";preview.setAttribute("aria-hidden","true");
+    const mini=document.createElement("span");mini.className="cube f2l-thumb-cube";
+    const state=makeF2lCaseCube(item);
+    state.forEach(piece=>{
+      const cubie=document.createElement("span");cubie.className="cubie";
+      cubie.style.transform="translate3d("+(piece.x*57)+"px,"+(-piece.y*57)+"px,"+(piece.z*57)+"px)";
+      for(const [face,color] of Object.entries(piece.stickers)){
+        const sticker=document.createElement("span");sticker.className="sticker "+face.toLowerCase()+" color-"+color;cubie.appendChild(sticker);
+      }
+      mini.appendChild(cubie);
+    });
+    mini.style.setProperty("--view-x","-25deg");mini.style.setProperty("--view-y","-35deg");
+    preview.appendChild(mini);
+    return preview;
+  }
   function renderF2lCatalog(){
     const root=$("f2lCatalog");if(!root)return;root.innerHTML="";
     $("f2lMastery").textContent=Object.values(f2lProgress).filter(Boolean).length+" / "+f2lCatalog.length+" zvládnuto";
@@ -328,9 +344,12 @@
       f2lCatalog.filter(item=>item.group===group).forEach(item=>{
         const button=document.createElement("button");button.type="button";button.className="f2l-case"+(f2lProgress[item.id]?" mastered":"");
         const number=document.createElement("span");number.className="f2l-case-number";number.textContent=item.id;
+        const preview=renderF2lThumbnail(item);
+        const copy=document.createElement("span");copy.className="f2l-case-copy";
         const title=document.createElement("strong");title.textContent=item.title;
         const meta=document.createElement("small");meta.textContent=item.level+(f2lProgress[item.id]?" · Zvládnuto":" · Neprocvičeno");
-        button.append(number,title,meta);button.addEventListener("click",()=>openF2lCase(item.id));grid.appendChild(button);
+        copy.append(title,meta);
+        button.append(number,preview,copy);button.addEventListener("click",()=>openF2lCase(item.id));grid.appendChild(button);
       });section.appendChild(grid);root.appendChild(section);
     });
   }
