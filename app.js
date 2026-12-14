@@ -185,16 +185,56 @@
 
   // F2L trainer: isolated teaching cube, guided examples and local mastery tracking.
   const F2L_PROGRESS_KEY = "kostka-3x3-f2l-progress-v1";
-  const f2lCatalog = [
-    {id:"01",group:"Oddělené dílky",title:"Roh a hrana jsou oddělené",level:"Základ",goal:"Najdi správnou dvojici a připrav ji nad cílový slot.",moves:["U","R","U′","R′"],steps:[["Najdi správnou dvojici","Bílý roh poznáš podle bílé nálepky a dvou bočních barev. Hrana musí mít právě tyto dvě boční barvy."],["Urči cílový slot","Boční barvy obou dílků určují, mezi které středy patří. Slot nech dole vpředu."],["Srovnej dílky","Otoč horní vrstvu tak, aby oba dílky byly dobře přístupné. Sleduj orientaci bílé nálepky."],["Zkontroluj výsledek","Dvojice je připravená, když barvy hranice rohu a hrany navazují. Teprve potom ji zasouvej."]],movesNote:"Sekvence slouží pouze k ukázce pohybu na cvičné kostce. Není univerzálním řešením všech stavů této kategorie."},
-    {id:"02",group:"Oddělené dílky",title:"Roh a hrana nad sebou",level:"Základ",goal:"Rozpoznat orientaci a připravit dílky ke spojení.",moves:["U","R","U′","R′"],steps:[["Urči dvojici","Najdi roh a hranu se stejnými dvěma bočními barvami."],["Zkontroluj orientaci rohu","Bílá nálepka může mířit nahoru nebo do boku. To mění vhodný způsob spojení."],["Uvolni horní vrstvu","Otoč U tak, aby se hrana dostala vedle rohu, nikoli do nesprávné pozice nad ním."],["Naplánuj spojení","Zvol způsob spojení, který zachová hotové páry a skončí párem nad jeho cílovým slotem."]],movesNote:"Výsledná sekvence závisí na orientaci obou dílků."},
-    {id:"03",group:"Spojené dílky",title:"Pár správně spojený – pravý slot",level:"Základ",goal:"Zasunutí hotového páru do pravého slotu.",moves:["U","R","U′","R′"],steps:[["Najdi správný pár","Roh a hrana už tvoří pár. Ověř jejich společné dvě boční barvy."],["Natoč pár nad slot","Otoč U tak, aby barvy páru odpovídaly přednímu a pravému středu."],["Otevři slot","Pravým tahem R uvolni cestu pro pár."],["Vlož pár","Proveď U′ a R′. Zkontroluj, že roh i hrana sedí a spodní vrstva zůstala zachovaná."]],movesNote:"Krátká sekvence demonstruje princip pravého vložení po správném nastavení páru."},
-    {id:"04",group:"Spojené dílky",title:"Pár správně spojený – levý slot",level:"Základ",goal:"Zrcadlové vložení do levého slotu.",moves:["U′","L′","U","L"],steps:[["Najdi správný pár","Přiřaď roh a hranu podle jejich bočních barev."],["Natoč ho nad levý slot","Pár musí být nad místem mezi předním a levým středem."],["Otevři levou stranu","Tahem L′ uvolni cestu pro pár."],["Vlož pár","Proveď U a L. Ověř, že spodní dvě vrstvy barevně navazují."]],movesNote:"Zrcadlový princip pravého vložení."},
-    {id:"05",group:"Špatně orientované dílky",title:"Bílá nálepka rohu míří nahoru",level:"Střední",goal:"Připravit roh do orientace vhodné pro spojení.",moves:["R","U","R′"],steps:[["Rozpoznej orientaci","Bílá nálepka na horní stěně znamená, že roh není připravený na přímé vložení."],["Zkontroluj cílové místo","Podle dvou bočních barev rohu urči správný slot."],["Vytvoř prostor","Zvol pravé nebo levé otevření podle umístění cílového slotu."],["Připrav spojení","Vrať dílek do horní vrstvy v poloze, kde lze roh spojit s odpovídající hranou."]],movesNote:"Ukázka principu. Přesná sekvence se volí podle polohy rohu a hrany."},
-    {id:"06",group:"Špatně orientované dílky",title:"Hrana je otočená",level:"Střední",goal:"Připravit obrácenou hranu ke správnému párování.",moves:["U","R","U′","R′"],steps:[["Identifikuj hranu","Boční barvy odpovídají cílovému slotu, ale hrana je otočená."],["Nezasouvej ji přímo","Přímé vložení by vytvořilo chybnou orientaci ve střední vrstvě."],["Vytvoř prostor","Použij horní vrstvu a otevři pracovní sloupec."],["Znovu zkontroluj barvy","Hledej polohu, ve které se barvy hrany a rohu mohou potkat správně."]],movesNote:"Jde o výukový rozbor situace, nikoli univerzální sekvenci."},
-    {id:"07",group:"Dílky ve slotu",title:"Roh dole, hrana nahoře",level:"Střední",goal:"Vytáhnout roh ven, spárovat dílky a vložit je společně.",moves:["R","U","R′"],steps:[["Zkontroluj roh ve slotu","Pokud je roh správný, ale jeho hrana je nahoře, nesnaž se hranu vložit samostatně."],["Vytáhni roh do horní vrstvy","Otevři příslušný slot krátkým pravým nebo levým tahem."],["Spoj oba dílky nahoře","Natoč horní vrstvu tak, aby se daly spojit ve správné orientaci."],["Vrať hotový pár","Vlož dvojici společně do slotu a zkontroluj obě barvy."]],movesNote:"Přesná varianta závisí na orientaci rohu a jeho slotu."},
-    {id:"08",group:"Dílky ve slotu",title:"Hrana ve slotu, roh nahoře",level:"Střední",goal:"Dostat hranu ven a vytvořit správný pár.",moves:["R","U","R′"],steps:[["Najdi odpovídající roh","Podle dvou barev hrany urči, jaké barvy musí mít cílový roh."],["Otevři slot","Krátkým tahem vytáhni hranu do horní vrstvy."],["Připrav orientaci","Srovnej roh a hranu nad cílovým slotem."],["Spoj a vlož","Dvojici vlož společně. Zkontroluj, že hrana není otočená."]],movesNote:"Přesný algoritmus se volí podle orientace hrany a polohy rohu."}
-  ];
+  const F2L_CASES = `
+01|Oba dílky nahoře · bílá na boku|R U R'
+02|Oba dílky nahoře · bílá na boku|F' U' F
+03|Oba dílky nahoře · bílá na boku|U R U' R'
+04|Oba dílky nahoře · bílá na boku|U' F' U F
+05|Oba dílky nahoře · bílá na boku|F' U F U2 R U R'
+06|Oba dílky nahoře · bílá na boku|R U' R' U2 F' U' F
+07|Oba dílky nahoře · bílá na boku|R' U2 R2 U R2 U R
+08|Oba dílky nahoře · bílá na boku|R2 U2 F R2 F' U2 R2
+09|Oba dílky nahoře · bílá na boku|R U R2 F R F2 U' F
+10|Oba dílky nahoře · bílá na boku|U' R U' R' U F' U' F
+11|Oba dílky nahoře · bílá na boku|U' R U R' U2 R U' R'
+12|Oba dílky nahoře · bílá na boku|R' U' R F R' F' U R
+13|Oba dílky nahoře · bílá na boku|U' R U2 R' U2 R U' R'
+14|Oba dílky nahoře · bílá na boku|U' R U' R' U R U R'
+15|Oba dílky nahoře · bílá na boku|U' R U R' U R U R'
+16|Oba dílky nahoře · bílá na boku|U' R U2 R' U F' U' F
+17|Oba dílky nahoře · bílá nahoru|U2 R U R' F' U' F
+18|Oba dílky nahoře · bílá nahoru|R U' R' U2 R U R'
+19|Oba dílky nahoře · bílá nahoru|F' U2 F U F' U' F
+20|Oba dílky nahoře · bílá nahoru|U' F' U2 F2 R' F' R
+21|Oba dílky nahoře · bílá nahoru|R U2 R' U' R U R'
+22|Oba dílky nahoře · bílá nahoru|U R U2 R' U R U' R'
+23|Oba dílky nahoře · bílá nahoru|U2 R2 U2 R' U' R U' R2
+24|Oba dílky nahoře · bílá nahoru|F U R U' R' F' R U' R'
+25|Hrana už je ve slotu|R U' R' F' U2 F
+26|Hrana už je ve slotu|R2 U R2 U R2 U2 R2
+27|Hrana už je ve slotu|U R U R' U2 R U R'
+28|Hrana už je ve slotu|U' R U R' U F' U' F
+29|Hrana už je ve slotu|U' R U' R' U2 R U' R'
+30|Hrana už je ve slotu|U F' U' F U' R U R'
+31|Roh už je ve slotu|R U' R' F' U' F
+32|Roh už je ve slotu|R U2 R' F' U2 F
+33|Roh už je ve slotu|R U' R' U R U' R'
+34|Roh už je ve slotu|R U' R' F R' F' R
+35|Roh už je ve slotu|R U R' U' R U R'
+36|Roh už je ve slotu|R' F R F' R U R'
+37|Oba dílky už jsou ve slotech|R U' R U2 F R2 F' U2 R2
+38|Oba dílky už jsou ve slotech|R U2 R U R' U R U2 R2
+39|Oba dílky už jsou ve slotech|R2 U2 R' U' R U' R' U2 R'
+40|Oba dílky už jsou ve slotech|R U F R U R' U' F' R'
+41|Oba dílky už jsou ve slotech|R F U R U' R' F' U' R'
+`.trim().split("\n").map(line=>{
+    const [id,group,algorithm]=line.split("|");
+    return {id,group,title:"F2L "+id,level:id<="16"?"Základní párování":id<="24"?"Bílá nálepka nahoře":"Dílky v nesprávné vrstvě",moves:algorithm.split(" "),algorithm};
+  });
+  const f2lCatalog=F2L_CASES;
+  function inverseF2lMoves(moves){
+    return [...moves].reverse().map(move=>move.endsWith("2")?move:move.endsWith("'")?move.slice(0,-1):move+"'"); 
+  }
   let f2lActive=null,f2lStep=0,f2lProgress={};
   try{f2lProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"{}");}catch{f2lProgress={};}
   function saveF2lProgress(){localStorage.setItem(F2L_PROGRESS_KEY,JSON.stringify(f2lProgress));}
