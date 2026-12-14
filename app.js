@@ -208,7 +208,7 @@
 20|Bílá vpředu · hrana vlevo, přední barva nahoře|U' R U2 R' U2 R U' R'
 21|Bílá vpředu · hrana vzadu, přední barva nahoře|U' R U R' U2 R U' R'
 22|Bílá vpravo · hrana vlevo, pravá barva nahoře|U' r U' R' U R U r'
-23|Bílá vpředu · hrana vpředu, přední barva nahoře|M U L F' L' U' M' F
+23|Bílá vpředu · hrana vpředu, přední barva nahoře|U R U' R' U' R U' R' U R U' R'
 24|Bílá vpravo · hrana vpravo, pravá barva nahoře|R U' R' y U2 L' U' L
 25|Hrana ve slotu · správně orientovaná, bílá vpravo|U R U R' U2 R U R'
 26|Hrana ve slotu · správně orientovaná, bílá vpředu|U' R U' R' U2 R U' R'
@@ -231,7 +231,9 @@
     const [id,description,algorithm]=line.split("|");
     const number=Number(id);
     const group=number<=16?"Bílá na boku · oba dílky nahoře":number<=24?"Bílá nahoře · oba dílky nahoře":number<=30?"Hrana už je ve slotu":number<=36?"Roh už je ve slotu":"Oba dílky už jsou ve slotech";
-    return {id,group,title:"F2L "+id+" · "+description,level:number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu",moves:algorithm.split(/\s+/),algorithm,description};
+    const moves=algorithm.split(/\s+/);
+    const setup=id==="23"?"R U' R' U R U' R' U2 R U' R'".split(/\s+/):null;
+    return {id,group,title:"F2L "+id+" · "+description,level:number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu",moves,setup,algorithm,description};
   });
   const f2lCatalog = F2L_CASES;
   function inverseF2lMoves(moves){
@@ -288,7 +290,11 @@
     for(const piece of target){rotatePiece(piece,"x",1);rotatePiece(piece,"x",1);}
     return target;
   }
-  function makeF2lCaseCube(item){const target=createF2lSolvedCube();inverseF2lMoves(item.moves).forEach(move=>rotateF2lCube(target,move));return target;}
+  function makeF2lCaseCube(item){
+    const target=createF2lSolvedCube();
+    (item.setup||inverseF2lMoves(item.moves)).forEach(move=>rotateF2lCube(target,move));
+    return target;
+  }
   let f2lAnimating=false,f2lPlaying=false,f2lPlaybackToken=0;
   function renderF2lDemo(){
     const el=$("f2lCube");el.innerHTML="";
