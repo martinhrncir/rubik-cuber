@@ -109,7 +109,7 @@ kbd{font:700 10px "DM Sans",sans-serif;border:1px solid #465673;background:#1a26
 .f2l-case-number{width:32px;height:32px;border-radius:9px;background:#283b51;color:#b9f1d0;display:grid;place-items:center;font-size:11px;font-weight:800}
 .f2l-case-copy{display:grid;gap:4px;min-width:0}
 .f2l-case-preview{position:relative;display:grid;place-items:center;width:56px;height:56px;overflow:hidden;border-radius:9px;background:#0d1626;border:1px solid #263750;perspective:500px;pointer-events:none}
-.f2l-case-preview .f2l-thumb-cube{position:relative;flex:0 0 168px;transform:rotateX(var(--view-x)) rotateY(var(--view-y)) scale(.31);transform-origin:50% 50%;transition:none;pointer-events:none}
+.f2l-case-preview .f2l-thumb-cube{display:block;position:relative;flex:0 0 168px;width:168px;height:168px;transform:rotateX(var(--view-x)) rotateY(var(--view-y)) scale(.31);transform-origin:50% 50%;transition:none;pointer-events:none}
 .f2l-case-preview .cubie{backface-visibility:visible}
 .f2l-case-preview .sticker{border-width:1.5px;border-radius:4px}
 .f2l-case.mastered{border-color:#47765d;background:#172b29}.f2l-case.mastered .f2l-case-number{background:#28533d}
