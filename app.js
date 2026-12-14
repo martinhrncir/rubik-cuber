@@ -317,11 +317,15 @@
   }
   let f2lPracticeHistory=[],f2lPracticeMoves=[];
   const practiceNotation=["U","U'","U2","R","R'","R2","L","L'","L2","F","F'","F2","D","D'","D2","B","B'","B2"];
-  practiceNotation.forEach(move=>{
-    const button=document.createElement("button");button.type="button";button.textContent=move.replace("'","′");
-    button.addEventListener("click",()=>applyF2lPracticeMove(move));
-    $("f2lPracticeMoveGrid").appendChild(button);
-  });
+  function addPracticeMoveButtons(moves,target){
+    moves.forEach(move=>{
+      const button=document.createElement("button");button.type="button";button.textContent=move.replace("'","′");
+      button.addEventListener("click",()=>applyF2lPracticeMove(move));
+      $(target).appendChild(button);
+    });
+  }
+  addPracticeMoveButtons(practiceNotation,"f2lPracticeMoveGrid");
+  addPracticeMoveButtons(["M","M'","r","r'","x","x'","y","y'","z","z'"],"f2lPracticeExtraGrid");
   function resetF2lPractice(){
     clearTimeout(f2lPlaybackTimer);f2lPracticeHistory=[];f2lPracticeMoves=[];
     f2lDemoCube=makeF2lCaseCube(f2lActive);renderF2lDemo();
