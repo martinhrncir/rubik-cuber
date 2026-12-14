@@ -183,6 +183,209 @@
     });
   });
 
+  // F2L trainer: isolated teaching cube, guided examples and local mastery tracking.
+  const F2L_PROGRESS_KEY = "kostka-3x3-f2l-progress-v1";
+  const F2L_CASES = `
+01|Bílá nahoře · hrana vlevo, přední barva nahoře|U2 R U R' U R U' R'
+02|Bílá nahoře · hrana vzadu, pravá barva nahoře|F' L' U2 L F
+03|Bílá nahoře · hrana vzadu, přední barva nahoře|U R U2 R' U R U' R'
+04|Bílá nahoře · hrana vlevo, pravá barva nahoře|y U' L' U2 L U' L' U L
+05|Bílá nahoře · hrana vpředu, přední barva nahoře|U F R' F' R U R U R'
+06|Bílá nahoře · hrana vpravo, pravá barva nahoře|F U R U' R' F' R U' R'
+07|Bílá nahoře · hrana vpravo, přední barva nahoře|R U2 R' U' R U R'
+08|Bílá nahoře · hrana vpředu, pravá barva nahoře|y L' U2 L U L' U' L
+09|Bílá vpravo · hrana vzadu, přední barva nahoře|R U R'
+10|Bílá vpředu · hrana vlevo, pravá barva nahoře|y L' U' L
+11|Bílá vpravo · hrana vlevo, přední barva nahoře|U' R U R' U R U R'
+12|Bílá vpředu · hrana vzadu, pravá barva nahoře|y U L' U' L U' L' U' L
+13|Bílá vpravo · hrana vpředu, přední barva nahoře|R' U2 R2 U R2 U R
+14|Bílá vpředu · hrana vpravo, pravá barva nahoře|L U2 L2 U' L2 U' L'
+15|Bílá vpravo · hrana vpravo, přední barva nahoře|U' R U' R' U R U R'
+16|Bílá vpředu · hrana vpředu, pravá barva nahoře|y U L' U L U' L' U' L
+17|Bílá vpravo · hrana vpředu, pravá barva nahoře|y U' L' U L
+18|Bílá vpředu · hrana vpravo, přední barva nahoře|U R U' R'
+19|Bílá vpravo · hrana vzadu, pravá barva nahoře|r' U2 R2 U R2 U r
+20|Bílá vpředu · hrana vlevo, přední barva nahoře|U' R U2 R' U2 R U' R'
+21|Bílá vpředu · hrana vzadu, přední barva nahoře|U' R U R' U2 R U' R'
+22|Bílá vpravo · hrana vlevo, pravá barva nahoře|U' r U' R' U R U r'
+23|Bílá vpředu · hrana vpředu, přední barva nahoře|M U L F' L' U' M' F
+24|Bílá vpravo · hrana vpravo, pravá barva nahoře|R U' R' y U2 L' U' L
+25|Hrana ve slotu · správně orientovaná, bílá vpravo|U R U R' U2 R U R'
+26|Hrana ve slotu · správně orientovaná, bílá vpředu|U' R U' R' U2 R U' R'
+27|Hrana ve slotu · převrácená, bílá vpravo|U F' U' F U' R U R'
+28|Hrana ve slotu · převrácená, bílá vpředu|U2 R U R' F R' F' R
+29|Hrana ve slotu · správně orientovaná, bílá nahoře|U R U' R' U R U' R' U R U' R'
+30|Hrana ve slotu · převrácená, bílá nahoře|R U' R' F' U2 F
+31|Roh ve slotu · bílá vpravo|R U R' U' R U R'
+32|Roh ve slotu · bílá vpředu|R' F R F' R' F R F'
+33|Roh ve slotu · bílá vpředu, hrana vpravo|R U' R' U R U' R'
+34|Roh ve slotu · bílá vpravo, hrana vpředu|y L' U L U' L' U L
+35|Roh ve slotu · bílá dole, hrana vpravo|R' F' R U R U' R' F
+36|Roh ve slotu · bílá dole, hrana vpředu|U R U' R' F R' F' R
+37|Oba dílky ve slotu · bílá vpravo, hrana správně|R U' R' U R U2 R' U R U' R'
+38|Oba dílky ve slotu · bílá vpředu, hrana správně|R U' R' U' R U R' U2 R U' R'
+39|Oba dílky ve slotu · bílá vpravo, hrana převrácená|R U' R' F' L' U2 L F
+40|Oba dílky ve slotu · bílá vpředu, hrana převrácená|F' L' U2 L F R U R'
+41|Oba dílky ve slotu · bílá dole, hrana převrácená|R2 U2 F R2 F' U2 R' U R'
+`.trim().split("\n").map(line=>{
+    const [id,description,algorithm]=line.split("|");
+    const number=Number(id);
+    const group=number<=8?"Bílá nahoře":number<=16?"Oba dílky nahoře · nálepky U rozdílné":number<=24?"Oba dílky nahoře · nálepky U stejné":number<=30?"Hrana už je ve slotu":number<=36?"Roh už je ve slotu":"Oba dílky už jsou ve slotu";
+    return {id,group,title:"F2L "+id+" · "+description,level:number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu",moves:algorithm.split(/\s+/),algorithm,description};
+  });
+  function inverseF2lMoves(moves){
+    return [...moves].reverse().map(move=>move.endsWith("2")?move:move.endsWith("'")?move.slice(0,-1):move+"'");
+  }
+  let f2lActive=null,f2lStep=0,f2lProgress={};
+  let f2lDemoCube=createSolvedCube(),f2lPlaybackTimer=null;
+  try{f2lProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"{}");}catch{f2lProgress={};}
+  const F2L_GROUP_HINTS={
+    "Bílá nahoře":"Bílá nálepka rohu míří nahoru. To je nejobtížnější orientace: nejprve roh nakloň do strany, potom nastav hranu a dílky znovu spoj.",
+    "Oba dílky nahoře · nálepky U rozdílné":"Oba dílky jsou nahoře a horní nálepky rohu a hrany mají rozdílné barvy. Sleduj, zda bílá míří dopředu nebo doprava a jak se dotýkají barvy obou dílků.",
+    "Oba dílky nahoře · nálepky U stejné":"Oba dílky jsou nahoře a barvy na horní straně se shodují. Podle polohy hrany vyber vhodné spojení.",
+    "Hrana už je ve slotu":"Hrana už leží ve střední vrstvě. Uvolni ji z jejího slotu, spoj ji s odpovídajícím rohem a oba dílky zasuň společně.",
+    "Roh už je ve slotu":"Roh už sedí dole. Vytáhni ho zpět do horní vrstvy, aniž bys zbytečně rozhodil hotový kříž, a vytvoř pár s hranou.",
+    "Oba dílky už jsou ve slotu":"Roh i hrana jsou ve spodních dvou vrstvách, ale netvoří správný pár. Vytáhni je, oprav orientaci a vlož je společně."
+  };
+  function saveF2lProgress(){localStorage.setItem(F2L_PROGRESS_KEY,JSON.stringify(f2lProgress));}
+  function renderF2lCatalog(){
+    const root=$("f2lCatalog");if(!root)return;root.innerHTML="";
+    $("f2lMastery").textContent=Object.values(f2lProgress).filter(Boolean).length+" / "+f2lCatalog.length+" zvládnuto";
+    [...new Set(f2lCatalog.map(item=>item.group))].forEach(group=>{
+      const section=document.createElement("section");section.className="f2l-group";
+      const heading=document.createElement("h3");heading.textContent=group;section.appendChild(heading);
+      const grid=document.createElement("div");grid.className="f2l-case-grid";
+      f2lCatalog.filter(item=>item.group===group).forEach(item=>{
+        const button=document.createElement("button");button.type="button";button.className="f2l-case"+(f2lProgress[item.id]?" mastered":"");
+        const number=document.createElement("span");number.className="f2l-case-number";number.textContent=item.id;
+        const title=document.createElement("strong");title.textContent=item.title;
+        const meta=document.createElement("small");meta.textContent=item.level+(f2lProgress[item.id]?" · Zvládnuto":" · Neprocvičeno");
+        button.append(number,title,meta);button.addEventListener("click",()=>openF2lCase(item.id));grid.appendChild(button);
+      });section.appendChild(grid);root.appendChild(section);
+    });
+  }
+  const F2L_MOVE_DEF={
+    U:{axis:"y",layers:[1],q:-1},D:{axis:"y",layers:[-1],q:1},R:{axis:"x",layers:[1],q:-1},L:{axis:"x",layers:[-1],q:1},F:{axis:"z",layers:[1],q:-1},B:{axis:"z",layers:[-1],q:1},
+    M:{axis:"x",layers:[0],q:1},E:{axis:"y",layers:[0],q:1},S:{axis:"z",layers:[0],q:-1},
+    r:{axis:"x",layers:[1,0],q:-1},l:{axis:"x",layers:[-1,0],q:1},u:{axis:"y",layers:[1,0],q:-1},d:{axis:"y",layers:[-1,0],q:1},f:{axis:"z",layers:[1,0],q:-1},b:{axis:"z",layers:[-1,0],q:1},
+    x:{axis:"x",layers:[-1,0,1],q:-1},y:{axis:"y",layers:[-1,0,1],q:-1},z:{axis:"z",layers:[-1,0,1],q:-1}
+  };
+  function rotateF2lCube(target,move){
+    const base=move[0],def=F2L_MOVE_DEF[base];if(!def)throw new Error("Nepodporovaný tah F2L: "+move);
+    const turns=move.includes("2")?2:1,q=move.includes("'")?-def.q:def.q;
+    for(let t=0;t<turns;t++)for(const p of target)if(def.layers.includes(p[def.axis]))rotatePiece(p,def.axis,q);
+  }
+  function createF2lSolvedCube(){
+    return createSolvedCube().map(piece=>{
+      const stickers={};for(const [face,color] of Object.entries(piece.stickers))stickers[face]=color==="white"?"yellow":color==="yellow"?"white":color;
+      return {...piece,stickers};
+    });
+  }
+  function makeF2lCaseCube(item){const target=createF2lSolvedCube();inverseF2lMoves(item.moves).forEach(move=>rotateF2lCube(target,move));return target;}
+  function renderF2lDemo(){
+    const el=$("f2lCube");el.innerHTML="";
+    for(const p of f2lDemoCube){
+      const cubie=document.createElement("div");cubie.className="cubie";cubie.style.transform="translate3d("+(p.x*57)+"px,"+(-p.y*57)+"px,"+(p.z*57)+"px)";
+      for(const [face,color] of Object.entries(p.stickers)){const sticker=document.createElement("div");sticker.className="sticker "+face.toLowerCase()+" color-"+color;cubie.appendChild(sticker);}el.appendChild(cubie);
+    }
+    el.style.setProperty("--view-x",viewX+"deg");el.style.setProperty("--view-y",viewY+"deg");
+  }
+  function describeF2lMove(move){
+    const base=move[0],def=F2L_MOVE_DEF[base],dir=move.includes("2")?"o půl otáčky":move.includes("'")?"proti směru hodinových ručiček":"po směru hodinových ručiček";
+    const names={U:"horní vrstvu",D:"spodní vrstvu",R:"pravou stěnu",L:"levou stěnu",F:"přední stěnu",B:"zadní stěnu",M:"prostřední svislou vrstvu (M)",E:"prostřední vodorovnou vrstvu (E)",S:"prostřední předozadní vrstvu (S)",r:"pravou dvojitou vrstvu",l:"levou dvojitou vrstvu",u:"horní dvojitou vrstvu",d:"spodní dvojitou vrstvu",f:"přední dvojitou vrstvu",b:"zadní dvojitou vrstvu",x:"celou kostku kolem osy X",y:"celou kostku kolem osy Y",z:"celou kostku kolem osy Z"};
+    return "Otoč "+(names[base]||base)+" "+dir+". Sleduj změnu polohy cílového rohu a hrany.";
+  }
+  function renderF2lAtStep(){f2lDemoCube=makeF2lCaseCube(f2lActive);for(const move of f2lActive.moves.slice(0,f2lStep))rotateF2lCube(f2lDemoCube,move);renderF2lDemo();}
+  function showF2lStep(){
+    const total=f2lActive.moves.length;
+    $("f2lStepCount").textContent=f2lStep===0?"Výchozí stav · 0 / "+total:"Tah "+f2lStep+" / "+total;
+    $("f2lStepTitle").textContent=f2lStep===0?"Rozpoznej případ":"Proveď tah "+f2lActive.moves[f2lStep-1];
+    $("f2lStepText").textContent=f2lStep===0?F2L_GROUP_HINTS[f2lActive.group]+" Případ je zobrazený pro přední pravý slot; bílá je dole a žlutá nahoře.":describeF2lMove(f2lActive.moves[f2lStep-1]);
+    $("f2lProgressBar").style.width=(f2lStep/total*100)+"%";$("f2lPrev").disabled=f2lStep===0;$("f2lNext").textContent=f2lStep===total?"Znovu od začátku":"Další tah";$("f2lMoves").textContent=f2lActive.algorithm;renderF2lAtStep();
+  }
+  function openF2lCase(id){
+    clearTimeout(f2lPlaybackTimer);f2lActive=f2lCatalog.find(item=>item.id===id);f2lStep=0;
+    $("f2lLesson").hidden=false;$("f2lCatalogWrap").hidden=true;$("f2lLessonTitle").textContent=f2lActive.title;
+    $("f2lLessonGoal").textContent="Vyřeš přední pravý F2L slot. Drž bílý kříž dole a žlutou stěnu nahoře.";
+    $("f2lMovesWrap").hidden=false;$("f2lPracticePanel").hidden=true;$("f2lStepCard").hidden=false;$("f2lPractice").hidden=false;$("f2lPlay").hidden=false;$("f2lReveal").hidden=true;$("f2lMarkDone").hidden=!!f2lProgress[id];showF2lStep();
+    $("f2lLesson").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function playF2lSequence(){
+    clearTimeout(f2lPlaybackTimer);f2lStep=0;showF2lStep();
+    const run=()=>{if(f2lStep>=f2lActive.moves.length)return;f2lStep++;showF2lStep();f2lPlaybackTimer=setTimeout(run,650);};
+    f2lPlaybackTimer=setTimeout(run,350);
+  }
+  let f2lPracticeHistory=[],f2lPracticeMoves=[];
+  const practiceNotation=["U","U'","U2","R","R'","R2","L","L'","L2","F","F'","F2","D","D'","D2","B","B'","B2"];
+  function addPracticeMoveButtons(moves,target){
+    moves.forEach(move=>{
+      const button=document.createElement("button");button.type="button";button.textContent=move.replace("'","′");
+      button.addEventListener("click",()=>applyF2lPracticeMove(move));
+      $(target).appendChild(button);
+    });
+  }
+  addPracticeMoveButtons(practiceNotation,"f2lPracticeMoveGrid");
+  addPracticeMoveButtons(["M","M'","r","r'","x","x'","y","y'","z","z'"],"f2lPracticeExtraGrid");
+  function resetF2lPractice(){
+    clearTimeout(f2lPlaybackTimer);f2lPracticeHistory=[];f2lPracticeMoves=[];
+    f2lDemoCube=makeF2lCaseCube(f2lActive);renderF2lDemo();
+    $("f2lPracticeStatus").className="f2l-practice-status";
+    $("f2lPracticeStatus").textContent="Čekám na tvůj první tah.";
+  }
+  function applyF2lPracticeMove(move){
+    f2lPracticeHistory.push(f2lDemoCube.map(p=>({x:p.x,y:p.y,z:p.z,stickers:{...p.stickers}})));
+    f2lPracticeMoves.push(move);rotateF2lCube(f2lDemoCube,move);renderF2lDemo();
+    $("f2lPracticeStatus").className="f2l-practice-status";
+    $("f2lPracticeStatus").textContent="Tahy: "+f2lPracticeMoves.join(" ")+" · celkem "+f2lPracticeMoves.length;
+  }
+  function isF2lDemoSolved(){
+    const colorsByFace={U:new Set(),D:new Set(),F:new Set(),B:new Set(),R:new Set(),L:new Set()};
+    for(const piece of f2lDemoCube)for(const [face,color] of Object.entries(piece.stickers))colorsByFace[face].add(color);
+    return Object.values(colorsByFace).every(colors=>colors.size===1);
+  }
+  $("f2lPracticeUndo").addEventListener("click",()=>{
+    if(!f2lPracticeHistory.length)return;
+    f2lDemoCube=f2lPracticeHistory.pop();f2lPracticeMoves.pop();renderF2lDemo();
+    $("f2lPracticeStatus").textContent=f2lPracticeMoves.length?"Tahy: "+f2lPracticeMoves.join(" ")+" · celkem "+f2lPracticeMoves.length:"Čekám na tvůj první tah.";
+    $("f2lPracticeStatus").className="f2l-practice-status";
+  });
+  $("f2lPracticeReset").addEventListener("click",resetF2lPractice);
+  $("f2lPracticeCheck").addEventListener("click",()=>{
+    if(isF2lDemoSolved()){
+      $("f2lPracticeStatus").className="f2l-practice-status success";
+      $("f2lPracticeStatus").textContent="Správně! Dvojice je vložená a kostka je zpět ve vyřešeném stavu. Označ případ jako zvládnutý.";
+    }else{
+      $("f2lPracticeStatus").className="f2l-practice-status error";
+      $("f2lPracticeStatus").textContent="Ještě to není ono. Zkontroluj orientaci rohu a hrany i cílový slot, nebo vrať poslední tah.";
+    }
+  });
+  let f2lDrag=false,f2lDragX=0,f2lDragY=0;
+  $("f2lDemoStage").addEventListener("pointerdown",e=>{f2lDrag=true;f2lDragX=e.clientX;f2lDragY=e.clientY;$("f2lDemoStage").setPointerCapture(e.pointerId);});
+  $("f2lDemoStage").addEventListener("pointermove",e=>{
+    if(!f2lDrag)return;const dx=e.clientX-f2lDragX,dy=e.clientY-f2lDragY;f2lDragX=e.clientX;f2lDragY=e.clientY;
+    viewY+=dx*.65;viewX=Math.max(-85,Math.min(85,viewX-dy*.55));renderF2lDemo();
+  });
+  const endF2lDrag=()=>{f2lDrag=false;};
+  $("f2lDemoStage").addEventListener("pointerup",endF2lDrag);
+  $("f2lDemoStage").addEventListener("pointercancel",endF2lDrag);
+  $("f2lPrev").addEventListener("click",()=>{if(f2lStep>0){f2lStep--;showF2lStep();}});
+  $("f2lNext").addEventListener("click",()=>{f2lStep=f2lStep===f2lActive.moves.length?0:f2lStep+1;showF2lStep();});
+  $("f2lBack").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;renderF2lCatalog();});
+  $("f2lMarkDone").addEventListener("click",()=>{if(!f2lActive)return;f2lProgress[f2lActive.id]=true;saveF2lProgress();$("f2lMarkDone").hidden=true;renderF2lCatalog();});
+  $("f2lPlay").addEventListener("click",playF2lSequence);
+  $("f2lDemoReset").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);if(!$("f2lPracticePanel").hidden){resetF2lPractice();}else{f2lStep=0;showF2lStep();}});
+  $("f2lRandom").addEventListener("click",()=>{const available=f2lCatalog.filter(item=>!f2lProgress[item.id]);const list=available.length?available:f2lCatalog;openF2lCase(list[Math.floor(Math.random()*list.length)].id);});
+  $("f2lPractice").addEventListener("click",()=>{
+    $("f2lStepCard").hidden=true;$("f2lMovesWrap").hidden=true;$("f2lPracticePanel").hidden=false;
+    $("f2lPractice").hidden=true;$("f2lReveal").hidden=false;resetF2lPractice();
+  });
+  $("f2lReveal").addEventListener("click",()=>{
+    $("f2lPracticePanel").hidden=true;$("f2lStepCard").hidden=false;$("f2lMovesWrap").hidden=false;
+    $("f2lPractice").hidden=false;$("f2lReveal").hidden=true;f2lStep=0;showF2lStep();
+  });
+  $("f2lShowCatalog").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;});
+  renderF2lCatalog();
+
   // Stopwatch with seven phase splits
   let running=false, completed=false, cancelled=false, countedThisAttempt=true, startAt=0, phaseStart=0, currentPhase=0, splits=[];
   let tickHandle=null;
@@ -289,6 +492,10 @@
   document.addEventListener("keydown",e=>{
     if(e.code==="Space" && !$("stopwatch").hidden && !e.repeat && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
       e.preventDefault(); advanceTimer(); return;
+    }
+    if(!$("f2l").hidden && !$("f2lPracticePanel").hidden && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
+      const key=e.key.toUpperCase();
+      if(MOVE_DEF[key]){e.preventDefault();applyF2lPracticeMove(key+(e.shiftKey?"'":""));return;}
     }
     if(!$("simulator").hidden && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
       const key=e.key.toUpperCase();

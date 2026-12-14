@@ -1,7 +1,7 @@
 {
   "name": "Kostka 3×3 – trénink",
   "short_name": "Kostka 3×3",
-  "description": "3D simulátor Rubikovy kostky, trénink a stopky po fázích.",
+  "description": "3D simulátor Rubikovy kostky, 41 F2L případů, interaktivní trénink a stopky po fázích.",
   "lang": "cs",
   "start_url": "./",
   "scope": "./",
