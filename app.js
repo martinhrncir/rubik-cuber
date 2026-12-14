@@ -236,7 +236,15 @@
     return [...moves].reverse().map(move=>move.endsWith("2")?move:move.endsWith("'")?move.slice(0,-1):move+"'"); 
   }
   let f2lActive=null,f2lStep=0,f2lProgress={};
+  let f2lDemoCube=createSolvedCube(),f2lPlaybackTimer=null;
   try{f2lProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"{}");}catch{f2lProgress={};}
+  const F2L_GROUP_HINTS={
+    "Oba dílky nahoře · bílá na boku":"Roh i hrana jsou v horní vrstvě. U těchto případů sleduj hlavně, kam míří bílá nálepka rohu a zda barevné strany hrany odpovídají cílovému slotu.",
+    "Oba dílky nahoře · bílá nahoru":"Oba dílky jsou nahoře, ale bílá nálepka rohu míří ke stropu. Dvojici je často potřeba nejprve rozpojit nebo přetočit.",
+    "Hrana už je ve slotu":"Hrana je ve střední vrstvě, roh zůstává nahoře. Nejdřív hranu uvolni, aby šly oba dílky spojit dohromady.",
+    "Roh už je ve slotu":"Roh už sedí dole, zatímco hrana je nahoře. Roh je potřeba šetrně vytáhnout a vytvořit pár.",
+    "Oba dílky už jsou ve slotech":"Oba dílky jsou v dolních dvou vrstvách, ale netvoří správný pár. Vytáhni je, oprav jejich vztah a vlož společně."
+  };
   function saveF2lProgress(){localStorage.setItem(F2L_PROGRESS_KEY,JSON.stringify(f2lProgress));}
   function renderF2lCatalog(){
     const root=$("f2lCatalog");if(!root)return;root.innerHTML="";
@@ -254,28 +262,92 @@
       });section.appendChild(grid);root.appendChild(section);
     });
   }
-  let f2lDemoCube=createSolvedCube(),f2lDemoHistory=[];
+  function createF2lSolvedCube(){
+    return createSolvedCube().map(piece=>{
+      const stickers={};
+      for(const [face,color] of Object.entries(piece.stickers)){
+        stickers[face]=color==="white"?"yellow":color==="yellow"?"white":color;
+      }
+      return {...piece,stickers};
+    });
+  }
+  function rotateF2lCube(target,move){
+    const face=move[0],def=MOVE_DEF[face];if(!def)return;
+    const turns=move.includes("2")?2:1,q=move.includes("'")?-def.q:def.q;
+    for(let t=0;t<turns;t++)for(const p of target)if(p[def.axis]===def.layer)rotatePiece(p,def.axis,q);
+  }
+  function makeF2lCaseCube(item){
+    const target=createF2lSolvedCube();
+    inverseF2lMoves(item.moves).forEach(move=>rotateF2lCube(target,move));
+    return target;
+  }
   function renderF2lDemo(){
     const el=$("f2lCube");el.innerHTML="";
-    for(const p of f2lDemoCube){const cubie=document.createElement("div");cubie.className="cubie";cubie.style.transform=`translate3d(${p.x*57}px,${-p.y*57}px,${p.z*57}px)`;
-      for(const [face,color] of Object.entries(p.stickers)){const sticker=document.createElement("div");sticker.className=`sticker ${face.toLowerCase()} color-${color}`;cubie.appendChild(sticker);}el.appendChild(cubie);
-    }el.style.setProperty("--view-x",`${viewX}deg`);el.style.setProperty("--view-y",`${viewY}deg`);
+    for(const p of f2lDemoCube){
+      const cubie=document.createElement("div");cubie.className="cubie";
+      cubie.style.transform=`translate3d(${p.x*57}px,${-p.y*57}px,${p.z*57}px)`;
+      for(const [face,color] of Object.entries(p.stickers)){
+        const sticker=document.createElement("div");sticker.className=`sticker ${face.toLowerCase()} color-${color}`;cubie.appendChild(sticker);
+      }
+      el.appendChild(cubie);
+    }
+    el.style.setProperty("--view-x",`${viewX}deg`);el.style.setProperty("--view-y",`${viewY}deg`);
   }
-  function resetF2lDemo(){f2lDemoCube=createSolvedCube();f2lDemoHistory=[];renderF2lDemo();}
-  function applyF2lDemoMove(move){const face=move[0],def=MOVE_DEF[face];if(!def)return;f2lDemoHistory.push(cloneCube(f2lDemoCube));const turns=move.includes("2")?2:1,q=(move.includes("′")||move.includes("'"))?-def.q:def.q;for(let t=0;t<turns;t++)for(const p of f2lDemoCube)if(p[def.axis]===def.layer)rotatePiece(p,def.axis,q);renderF2lDemo();}
-  function openF2lCase(id){f2lActive=f2lCatalog.find(item=>item.id===id);f2lStep=0;$("f2lLesson").hidden=false;$("f2lCatalogWrap").hidden=true;$("f2lLessonTitle").textContent=f2lActive.title;$("f2lLessonGoal").textContent=f2lActive.goal;$("f2lMoves").textContent=f2lActive.moves.join("   ");$("f2lNote").textContent=f2lActive.movesNote;$("f2lMovesWrap").hidden=false;$("f2lStepCount").textContent="Krok 1 / "+f2lActive.steps.length;$("f2lStepTitle").textContent=f2lActive.steps[0][0];$("f2lStepText").textContent=f2lActive.steps[0][1];$("f2lProgressBar").style.width=(100/f2lActive.steps.length)+"%";$("f2lPrev").disabled=true;$("f2lNext").textContent="Další krok";$("f2lMarkDone").hidden=!!f2lProgress[id];resetF2lDemo();$("f2lLesson").scrollIntoView({behavior:"smooth",block:"start"});}
-  function showF2lStep(){const steps=f2lActive.steps;$("f2lStepCount").textContent="Krok "+(f2lStep+1)+" / "+steps.length;$("f2lStepTitle").textContent=steps[f2lStep][0];$("f2lStepText").textContent=steps[f2lStep][1];$("f2lProgressBar").style.width=((f2lStep+1)/steps.length*100)+"%";$("f2lPrev").disabled=f2lStep===0;$("f2lNext").textContent=f2lStep===steps.length-1?"Znovu od začátku":"Další krok";}
-  function playF2lSequence(){resetF2lDemo();let i=0;const moves=f2lActive.moves;const run=()=>{if(i>=moves.length)return;applyF2lDemoMove(moves[i++]);setTimeout(run,420);};run();}
+  function describeF2lMove(move){
+    const face=move[0],direction=move.endsWith("2")?"o půl otáčky":move.endsWith("'")?"proti směru hodinových ručiček":"po směru hodinových ručiček";
+    const names={U:"horní vrstvu",R:"pravou stěnu",F:"přední stěnu"};
+    return `Otoč ${names[face]} ${direction}. Sleduj, jak se mění poloha rohu a hrany vůči sobě.`;
+  }
+  function renderF2lAtStep(){
+    f2lDemoCube=makeF2lCaseCube(f2lActive);
+    for(const move of f2lActive.moves.slice(0,f2lStep))rotateF2lCube(f2lDemoCube,move);
+    renderF2lDemo();
+  }
+  function showF2lStep(){
+    const total=f2lActive.moves.length;
+    $("f2lStepCount").textContent=f2lStep===0?"Výchozí stav · 0 / "+total:"Tah "+f2lStep+" / "+total;
+    $("f2lStepTitle").textContent=f2lStep===0?"Rozpoznej případ":`Proveď tah ${f2lActive.moves[f2lStep-1]}`;
+    $("f2lStepText").textContent=f2lStep===0?F2L_GROUP_HINTS[f2lActive.group]+" Cílem je vyřešit přední pravý F2L slot; bílá je dole a žlutá nahoře.":describeF2lMove(f2lActive.moves[f2lStep-1]);
+    $("f2lProgressBar").style.width=(f2lStep/total*100)+"%";
+    $("f2lPrev").disabled=f2lStep===0;
+    $("f2lNext").textContent=f2lStep===total?"Znovu od začátku":"Další tah";
+    $("f2lMoves").textContent=f2lActive.algorithm;
+    renderF2lAtStep();
+  }
+  function openF2lCase(id){
+    clearTimeout(f2lPlaybackTimer);
+    f2lActive=f2lCatalog.find(item=>item.id===id);f2lStep=0;
+    $("f2lLesson").hidden=false;$("f2lCatalogWrap").hidden=true;
+    $("f2lLessonTitle").textContent=f2lActive.title;
+    $("f2lLessonGoal").textContent="Vyřeš přední pravý F2L slot. Drž bílý kříž dole a žlutou stěnu nahoře.";
+    $("f2lMovesWrap").hidden=false;$("f2lReveal").hidden=true;
+    $("f2lMarkDone").hidden=!!f2lProgress[id];
+    showF2lStep();
+    $("f2lLesson").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function playF2lSequence(){
+    clearTimeout(f2lPlaybackTimer);f2lStep=0;showF2lStep();
+    const run=()=>{
+      if(f2lStep>=f2lActive.moves.length)return;
+      f2lStep++;showF2lStep();
+      f2lPlaybackTimer=setTimeout(run,650);
+    };
+    f2lPlaybackTimer=setTimeout(run,350);
+  }
   $("f2lPrev").addEventListener("click",()=>{if(f2lStep>0){f2lStep--;showF2lStep();}});
-  $("f2lNext").addEventListener("click",()=>{f2lStep=f2lStep===f2lActive.steps.length-1?0:f2lStep+1;showF2lStep();});
-  $("f2lBack").addEventListener("click",()=>{$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;renderF2lCatalog();});
+  $("f2lNext").addEventListener("click",()=>{f2lStep=f2lStep===f2lActive.moves.length?0:f2lStep+1;showF2lStep();});
+  $("f2lBack").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;renderF2lCatalog();});
   $("f2lMarkDone").addEventListener("click",()=>{if(!f2lActive)return;f2lProgress[f2lActive.id]=true;saveF2lProgress();$("f2lMarkDone").hidden=true;renderF2lCatalog();});
   $("f2lPlay").addEventListener("click",playF2lSequence);
-  $("f2lDemoReset").addEventListener("click",resetF2lDemo);
-  $("f2lRandom").addEventListener("click",()=>{const available=f2lCatalog.filter(item=>!f2lProgress[item.id]);const list=available.length?available:f2lCatalog;openF2lCase(list[Math.floor(Math.random()*list.length)].id);});
+  $("f2lDemoReset").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);f2lStep=0;showF2lStep();});
+  $("f2lRandom").addEventListener("click",()=>{
+    const available=f2lCatalog.filter(item=>!f2lProgress[item.id]);
+    const list=available.length?available:f2lCatalog;
+    openF2lCase(list[Math.floor(Math.random()*list.length)].id);
+  });
   $("f2lPractice").addEventListener("click",()=>{$("f2lMovesWrap").hidden=true;$("f2lReveal").hidden=false;});
   $("f2lReveal").addEventListener("click",()=>{$("f2lMovesWrap").hidden=false;$("f2lReveal").hidden=true;});
-  $("f2lShowCatalog").addEventListener("click",()=>{$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;});
+  $("f2lShowCatalog").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;});
   renderF2lCatalog();
 
   // Stopwatch with seven phase splits
