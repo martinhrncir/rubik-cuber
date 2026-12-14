@@ -489,6 +489,10 @@
     if(e.code==="Space" && !$("stopwatch").hidden && !e.repeat && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
       e.preventDefault(); advanceTimer(); return;
     }
+    if(!$("f2l").hidden && !$("f2lPracticePanel").hidden && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
+      const key=e.key.toUpperCase();
+      if(MOVE_DEF[key]){e.preventDefault();applyF2lPracticeMove(key+(e.shiftKey?"'":""));return;}
+    }
     if(!$("simulator").hidden && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
       const key=e.key.toUpperCase();
       if(MOVE_DEF[key]){e.preventDefault();applyMove(key+(e.shiftKey?"'":""));}
