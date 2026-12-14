@@ -183,6 +183,61 @@
     });
   });
 
+  // F2L trainer: isolated teaching cube, guided examples and local mastery tracking.
+  const F2L_PROGRESS_KEY = "kostka-3x3-f2l-progress-v1";
+  const f2lCatalog = [
+    {id:"01",group:"Oddělené dílky",title:"Roh a hrana jsou oddělené",level:"Základ",goal:"Najdi správnou dvojici a připrav ji nad cílový slot.",moves:["U","R","U′","R′"],steps:[["Najdi správnou dvojici","Bílý roh poznáš podle bílé nálepky a dvou bočních barev. Hrana musí mít právě tyto dvě boční barvy."],["Urči cílový slot","Boční barvy obou dílků určují, mezi které středy patří. Slot nech dole vpředu."],["Srovnej dílky","Otoč horní vrstvu tak, aby oba dílky byly dobře přístupné. Sleduj orientaci bílé nálepky."],["Zkontroluj výsledek","Dvojice je připravená, když barvy hranice rohu a hrany navazují. Teprve potom ji zasouvej."]],movesNote:"Sekvence slouží pouze k ukázce pohybu na cvičné kostce. Není univerzálním řešením všech stavů této kategorie."},
+    {id:"02",group:"Oddělené dílky",title:"Roh a hrana nad sebou",level:"Základ",goal:"Rozpoznat orientaci a připravit dílky ke spojení.",moves:["U","R","U′","R′"],steps:[["Urči dvojici","Najdi roh a hranu se stejnými dvěma bočními barvami."],["Zkontroluj orientaci rohu","Bílá nálepka může mířit nahoru nebo do boku. To mění vhodný způsob spojení."],["Uvolni horní vrstvu","Otoč U tak, aby se hrana dostala vedle rohu, nikoli do nesprávné pozice nad ním."],["Naplánuj spojení","Zvol způsob spojení, který zachová hotové páry a skončí párem nad jeho cílovým slotem."]],movesNote:"Výsledná sekvence závisí na orientaci obou dílků."},
+    {id:"03",group:"Spojené dílky",title:"Pár správně spojený – pravý slot",level:"Základ",goal:"Zasunutí hotového páru do pravého slotu.",moves:["U","R","U′","R′"],steps:[["Najdi správný pár","Roh a hrana už tvoří pár. Ověř jejich společné dvě boční barvy."],["Natoč pár nad slot","Otoč U tak, aby barvy páru odpovídaly přednímu a pravému středu."],["Otevři slot","Pravým tahem R uvolni cestu pro pár."],["Vlož pár","Proveď U′ a R′. Zkontroluj, že roh i hrana sedí a spodní vrstva zůstala zachovaná."]],movesNote:"Krátká sekvence demonstruje princip pravého vložení po správném nastavení páru."},
+    {id:"04",group:"Spojené dílky",title:"Pár správně spojený – levý slot",level:"Základ",goal:"Zrcadlové vložení do levého slotu.",moves:["U′","L′","U","L"],steps:[["Najdi správný pár","Přiřaď roh a hranu podle jejich bočních barev."],["Natoč ho nad levý slot","Pár musí být nad místem mezi předním a levým středem."],["Otevři levou stranu","Tahem L′ uvolni cestu pro pár."],["Vlož pár","Proveď U a L. Ověř, že spodní dvě vrstvy barevně navazují."]],movesNote:"Zrcadlový princip pravého vložení."},
+    {id:"05",group:"Špatně orientované dílky",title:"Bílá nálepka rohu míří nahoru",level:"Střední",goal:"Připravit roh do orientace vhodné pro spojení.",moves:["R","U","R′"],steps:[["Rozpoznej orientaci","Bílá nálepka na horní stěně znamená, že roh není připravený na přímé vložení."],["Zkontroluj cílové místo","Podle dvou bočních barev rohu urči správný slot."],["Vytvoř prostor","Zvol pravé nebo levé otevření podle umístění cílového slotu."],["Připrav spojení","Vrať dílek do horní vrstvy v poloze, kde lze roh spojit s odpovídající hranou."]],movesNote:"Ukázka principu. Přesná sekvence se volí podle polohy rohu a hrany."},
+    {id:"06",group:"Špatně orientované dílky",title:"Hrana je otočená",level:"Střední",goal:"Připravit obrácenou hranu ke správnému párování.",moves:["U","R","U′","R′"],steps:[["Identifikuj hranu","Boční barvy odpovídají cílovému slotu, ale hrana je otočená."],["Nezasouvej ji přímo","Přímé vložení by vytvořilo chybnou orientaci ve střední vrstvě."],["Vytvoř prostor","Použij horní vrstvu a otevři pracovní sloupec."],["Znovu zkontroluj barvy","Hledej polohu, ve které se barvy hrany a rohu mohou potkat správně."]],movesNote:"Jde o výukový rozbor situace, nikoli univerzální sekvenci."},
+    {id:"07",group:"Dílky ve slotu",title:"Roh dole, hrana nahoře",level:"Střední",goal:"Vytáhnout roh ven, spárovat dílky a vložit je společně.",moves:["R","U","R′"],steps:[["Zkontroluj roh ve slotu","Pokud je roh správný, ale jeho hrana je nahoře, nesnaž se hranu vložit samostatně."],["Vytáhni roh do horní vrstvy","Otevři příslušný slot krátkým pravým nebo levým tahem."],["Spoj oba dílky nahoře","Natoč horní vrstvu tak, aby se daly spojit ve správné orientaci."],["Vrať hotový pár","Vlož dvojici společně do slotu a zkontroluj obě barvy."]],movesNote:"Přesná varianta závisí na orientaci rohu a jeho slotu."},
+    {id:"08",group:"Dílky ve slotu",title:"Hrana ve slotu, roh nahoře",level:"Střední",goal:"Dostat hranu ven a vytvořit správný pár.",moves:["R","U","R′"],steps:[["Najdi odpovídající roh","Podle dvou barev hrany urči, jaké barvy musí mít cílový roh."],["Otevři slot","Krátkým tahem vytáhni hranu do horní vrstvy."],["Připrav orientaci","Srovnej roh a hranu nad cílovým slotem."],["Spoj a vlož","Dvojici vlož společně. Zkontroluj, že hrana není otočená."]],movesNote:"Přesný algoritmus se volí podle orientace hrany a polohy rohu."}
+  ];
+  let f2lActive=null,f2lStep=0,f2lProgress={};
+  try{f2lProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"{}");}catch{f2lProgress={};}
+  function saveF2lProgress(){localStorage.setItem(F2L_PROGRESS_KEY,JSON.stringify(f2lProgress));}
+  function renderF2lCatalog(){
+    const root=$("f2lCatalog");if(!root)return;root.innerHTML="";
+    $("f2lMastery").textContent=Object.values(f2lProgress).filter(Boolean).length+" / "+f2lCatalog.length+" zvládnuto";
+    [...new Set(f2lCatalog.map(item=>item.group))].forEach(group=>{
+      const section=document.createElement("section");section.className="f2l-group";
+      const heading=document.createElement("h3");heading.textContent=group;section.appendChild(heading);
+      const grid=document.createElement("div");grid.className="f2l-case-grid";
+      f2lCatalog.filter(item=>item.group===group).forEach(item=>{
+        const button=document.createElement("button");button.type="button";button.className="f2l-case"+(f2lProgress[item.id]?" mastered":"");
+        const number=document.createElement("span");number.className="f2l-case-number";number.textContent=item.id;
+        const title=document.createElement("strong");title.textContent=item.title;
+        const meta=document.createElement("small");meta.textContent=item.level+(f2lProgress[item.id]?" · Zvládnuto":" · Neprocvičeno");
+        button.append(number,title,meta);button.addEventListener("click",()=>openF2lCase(item.id));grid.appendChild(button);
+      });section.appendChild(grid);root.appendChild(section);
+    });
+  }
+  let f2lDemoCube=createSolvedCube(),f2lDemoHistory=[];
+  function renderF2lDemo(){
+    const el=$("f2lCube");el.innerHTML="";
+    for(const p of f2lDemoCube){const cubie=document.createElement("div");cubie.className="cubie";cubie.style.transform=`translate3d(${p.x*57}px,${-p.y*57}px,${p.z*57}px)`;
+      for(const [face,color] of Object.entries(p.stickers)){const sticker=document.createElement("div");sticker.className=`sticker ${face.toLowerCase()} color-${color}`;cubie.appendChild(sticker);}el.appendChild(cubie);
+    }el.style.setProperty("--view-x",`${viewX}deg`);el.style.setProperty("--view-y",`${viewY}deg`);
+  }
+  function resetF2lDemo(){f2lDemoCube=createSolvedCube();f2lDemoHistory=[];renderF2lDemo();}
+  function applyF2lDemoMove(move){const face=move[0],def=MOVE_DEF[face];if(!def)return;f2lDemoHistory.push(cloneCube(f2lDemoCube));const turns=move.includes("2")?2:1,q=(move.includes("′")||move.includes("'"))?-def.q:def.q;for(let t=0;t<turns;t++)for(const p of f2lDemoCube)if(p[def.axis]===def.layer)rotatePiece(p,def.axis,q);renderF2lDemo();}
+  function openF2lCase(id){f2lActive=f2lCatalog.find(item=>item.id===id);f2lStep=0;$("f2lLesson").hidden=false;$("f2lCatalogWrap").hidden=true;$("f2lLessonTitle").textContent=f2lActive.title;$("f2lLessonGoal").textContent=f2lActive.goal;$("f2lMoves").textContent=f2lActive.moves.join("   ");$("f2lNote").textContent=f2lActive.movesNote;$("f2lMovesWrap").hidden=false;$("f2lStepCount").textContent="Krok 1 / "+f2lActive.steps.length;$("f2lStepTitle").textContent=f2lActive.steps[0][0];$("f2lStepText").textContent=f2lActive.steps[0][1];$("f2lProgressBar").style.width=(100/f2lActive.steps.length)+"%";$("f2lPrev").disabled=true;$("f2lNext").textContent="Další krok";$("f2lMarkDone").hidden=!!f2lProgress[id];resetF2lDemo();$("f2lLesson").scrollIntoView({behavior:"smooth",block:"start"});}
+  function showF2lStep(){const steps=f2lActive.steps;$("f2lStepCount").textContent="Krok "+(f2lStep+1)+" / "+steps.length;$("f2lStepTitle").textContent=steps[f2lStep][0];$("f2lStepText").textContent=steps[f2lStep][1];$("f2lProgressBar").style.width=((f2lStep+1)/steps.length*100)+"%";$("f2lPrev").disabled=f2lStep===0;$("f2lNext").textContent=f2lStep===steps.length-1?"Znovu od začátku":"Další krok";}
+  function playF2lSequence(){resetF2lDemo();let i=0;const moves=f2lActive.moves;const run=()=>{if(i>=moves.length)return;applyF2lDemoMove(moves[i++]);setTimeout(run,420);};run();}
+  $("f2lPrev").addEventListener("click",()=>{if(f2lStep>0){f2lStep--;showF2lStep();}});
+  $("f2lNext").addEventListener("click",()=>{f2lStep=f2lStep===f2lActive.steps.length-1?0:f2lStep+1;showF2lStep();});
+  $("f2lBack").addEventListener("click",()=>{$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;renderF2lCatalog();});
+  $("f2lMarkDone").addEventListener("click",()=>{if(!f2lActive)return;f2lProgress[f2lActive.id]=true;saveF2lProgress();$("f2lMarkDone").hidden=true;renderF2lCatalog();});
+  $("f2lPlay").addEventListener("click",playF2lSequence);
+  $("f2lDemoReset").addEventListener("click",resetF2lDemo);
+  $("f2lRandom").addEventListener("click",()=>{const available=f2lCatalog.filter(item=>!f2lProgress[item.id]);const list=available.length?available:f2lCatalog;openF2lCase(list[Math.floor(Math.random()*list.length)].id);});
+  $("f2lPractice").addEventListener("click",()=>{$("f2lMovesWrap").hidden=true;$("f2lReveal").hidden=false;});
+  $("f2lReveal").addEventListener("click",()=>{$("f2lMovesWrap").hidden=false;$("f2lReveal").hidden=true;});
+  $("f2lShowCatalog").addEventListener("click",()=>{$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;});
+  renderF2lCatalog();
+
   // Stopwatch with seven phase splits
   let running=false, completed=false, cancelled=false, countedThisAttempt=true, startAt=0, phaseStart=0, currentPhase=0, splits=[];
   let tickHandle=null;
