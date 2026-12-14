@@ -233,6 +233,7 @@
     const group=number<=8?"Bílá nahoře":number<=16?"Oba dílky nahoře · nálepky U rozdílné":number<=24?"Oba dílky nahoře · nálepky U stejné":number<=30?"Hrana už je ve slotu":number<=36?"Roh už je ve slotu":"Oba dílky už jsou ve slotu";
     return {id,group,title:"F2L "+id+" · "+description,level:number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu",moves:algorithm.split(/\s+/),algorithm,description};
   });
+  const f2lCatalog = F2L_CASES;
   function inverseF2lMoves(moves){
     return [...moves].reverse().map(move=>move.endsWith("2")?move:move.endsWith("'")?move.slice(0,-1):move+"'");
   }
@@ -282,38 +283,110 @@
     });
   }
   function makeF2lCaseCube(item){const target=createF2lSolvedCube();inverseF2lMoves(item.moves).forEach(move=>rotateF2lCube(target,move));return target;}
+  let f2lAnimating=false,f2lPlaying=false,f2lPlaybackToken=0;
   function renderF2lDemo(){
     const el=$("f2lCube");el.innerHTML="";
-    for(const p of f2lDemoCube){
-      const cubie=document.createElement("div");cubie.className="cubie";cubie.style.transform="translate3d("+(p.x*57)+"px,"+(-p.y*57)+"px,"+(p.z*57)+"px)";
-      for(const [face,color] of Object.entries(p.stickers)){const sticker=document.createElement("div");sticker.className="sticker "+face.toLowerCase()+" color-"+color;cubie.appendChild(sticker);}el.appendChild(cubie);
-    }
+    f2lDemoCube.forEach((p,index)=>{
+      const cubie=document.createElement("div");cubie.className="cubie";
+      cubie.dataset.x=String(p.x);cubie.dataset.y=String(p.y);cubie.dataset.z=String(p.z);
+      cubie.dataset.pieceIndex=String(index);
+      cubie.style.transform="translate3d("+(p.x*57)+"px,"+(-p.y*57)+"px,"+(p.z*57)+"px)";
+      for(const [face,color] of Object.entries(p.stickers)){const sticker=document.createElement("div");sticker.className="sticker "+face.toLowerCase()+" color-"+color;cubie.appendChild(sticker);}
+      el.appendChild(cubie);
+    });
     el.style.setProperty("--view-x",viewX+"deg");el.style.setProperty("--view-y",viewY+"deg");
+  }
+  function animateF2lMove(move){
+    return new Promise(resolve=>{
+      const def=F2L_MOVE_DEF[move[0]];
+      if(!def){rotateF2lCube(f2lDemoCube,move);renderF2lDemo();resolve();return;}
+      const el=$("f2lCube");
+      const pieces=[...el.querySelectorAll(".cubie")].filter(node=>def.layers.includes(Number(node.dataset[def.axis])));
+      if(!pieces.length){rotateF2lCube(f2lDemoCube,move);renderF2lDemo();resolve();return;}
+      const turns=move.includes("2")?2:1;
+      const direction=move.includes("'")?-def.q:def.q;
+      const modelAngle=direction*90*turns;
+      // The 3D model uses mathematical +Y upward; CSS uses screen +Y downward.
+      const cssAngle=modelAngle*(def.axis==="y"?1:-1);
+      const duration=turns===2?520:390;
+      const layer=document.createElement("div");
+      layer.className="f2l-turn-layer";
+      layer.style.transformOrigin="84px 84px 0px";
+      layer.style.transform="rotate"+def.axis.toUpperCase()+"(0deg)";
+      layer.style.transitionDuration=duration+"ms";
+      el.appendChild(layer);
+      pieces.forEach(node=>layer.appendChild(node));
+      f2lAnimating=true;
+      const finish=()=>{
+        if(done)return;
+        done=true;clearTimeout(fallback);
+        rotateF2lCube(f2lDemoCube,move);
+        f2lAnimating=false;
+        renderF2lDemo();
+        resolve();
+      };
+      let done=false;
+      const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if(reduced){finish();return;}
+      layer.addEventListener("transitionend",event=>{
+        if(event.target===layer&&event.propertyName==="transform")finish();
+      });
+      const fallback=setTimeout(finish,duration+120);
+      requestAnimationFrame(()=>{layer.style.transform="rotate"+def.axis.toUpperCase()+"("+cssAngle+"deg)";});
+    });
   }
   function describeF2lMove(move){
     const base=move[0],def=F2L_MOVE_DEF[base],dir=move.includes("2")?"o půl otáčky":move.includes("'")?"proti směru hodinových ručiček":"po směru hodinových ručiček";
     const names={U:"horní vrstvu",D:"spodní vrstvu",R:"pravou stěnu",L:"levou stěnu",F:"přední stěnu",B:"zadní stěnu",M:"prostřední svislou vrstvu (M)",E:"prostřední vodorovnou vrstvu (E)",S:"prostřední předozadní vrstvu (S)",r:"pravou dvojitou vrstvu",l:"levou dvojitou vrstvu",u:"horní dvojitou vrstvu",d:"spodní dvojitou vrstvu",f:"přední dvojitou vrstvu",b:"zadní dvojitou vrstvu",x:"celou kostku kolem osy X",y:"celou kostku kolem osy Y",z:"celou kostku kolem osy Z"};
     return "Otoč "+(names[base]||base)+" "+dir+". Sleduj změnu polohy cílového rohu a hrany.";
   }
-  function renderF2lAtStep(){f2lDemoCube=makeF2lCaseCube(f2lActive);for(const move of f2lActive.moves.slice(0,f2lStep))rotateF2lCube(f2lDemoCube,move);renderF2lDemo();}
   function showF2lStep(){
     const total=f2lActive.moves.length;
     $("f2lStepCount").textContent=f2lStep===0?"Výchozí stav · 0 / "+total:"Tah "+f2lStep+" / "+total;
     $("f2lStepTitle").textContent=f2lStep===0?"Rozpoznej případ":"Proveď tah "+f2lActive.moves[f2lStep-1];
     $("f2lStepText").textContent=f2lStep===0?F2L_GROUP_HINTS[f2lActive.group]+" Případ je zobrazený pro přední pravý slot; bílá je dole a žlutá nahoře.":describeF2lMove(f2lActive.moves[f2lStep-1]);
-    $("f2lProgressBar").style.width=(f2lStep/total*100)+"%";$("f2lPrev").disabled=f2lStep===0;$("f2lNext").textContent=f2lStep===total?"Znovu od začátku":"Další tah";$("f2lMoves").textContent=f2lActive.algorithm;renderF2lAtStep();
+    $("f2lProgressBar").style.width=(f2lStep/total*100)+"%";
+    $("f2lPrev").disabled=f2lStep===0||f2lAnimating||f2lPlaying;
+    $("f2lNext").disabled=f2lAnimating||f2lPlaying;
+    $("f2lNext").textContent=f2lStep===total?"Znovu od začátku":"Další tah";
+    $("f2lMoves").textContent=f2lActive.algorithm;
+  }
+  function resetF2lDemoState(){
+    f2lStep=0;f2lDemoCube=makeF2lCaseCube(f2lActive);renderF2lDemo();showF2lStep();
   }
   function openF2lCase(id){
-    clearTimeout(f2lPlaybackTimer);f2lActive=f2lCatalog.find(item=>item.id===id);f2lStep=0;
+    if(f2lAnimating||f2lPlaying)return;
+    clearTimeout(f2lPlaybackTimer);f2lPlaybackToken++;
+    f2lActive=f2lCatalog.find(item=>item.id===id);f2lStep=0;
     $("f2lLesson").hidden=false;$("f2lCatalogWrap").hidden=true;$("f2lLessonTitle").textContent=f2lActive.title;
     $("f2lLessonGoal").textContent="Vyřeš přední pravý F2L slot. Drž bílý kříž dole a žlutou stěnu nahoře.";
-    $("f2lMovesWrap").hidden=false;$("f2lPracticePanel").hidden=true;$("f2lStepCard").hidden=false;$("f2lPractice").hidden=false;$("f2lPlay").hidden=false;$("f2lReveal").hidden=true;$("f2lMarkDone").hidden=!!f2lProgress[id];showF2lStep();
+    $("f2lMovesWrap").hidden=false;$("f2lPracticePanel").hidden=true;$("f2lStepCard").hidden=false;$("f2lPractice").hidden=false;$("f2lPlay").hidden=false;$("f2lReveal").hidden=true;$("f2lMarkDone").hidden=!!f2lProgress[id];
+    resetF2lDemoState();
     $("f2lLesson").scrollIntoView({behavior:"smooth",block:"start"});
   }
-  function playF2lSequence(){
-    clearTimeout(f2lPlaybackTimer);f2lStep=0;showF2lStep();
-    const run=()=>{if(f2lStep>=f2lActive.moves.length)return;f2lStep++;showF2lStep();f2lPlaybackTimer=setTimeout(run,650);};
-    f2lPlaybackTimer=setTimeout(run,350);
+  async function stepF2lMove(direction){
+    if(f2lAnimating||f2lPlaying)return;
+    if(direction>0){
+      if(f2lStep>=f2lActive.moves.length){resetF2lDemoState();return;}
+      await animateF2lMove(f2lActive.moves[f2lStep]);f2lStep++;
+    }else{
+      if(f2lStep<=0)return;
+      await animateF2lMove(inverseF2lMoves([f2lActive.moves[f2lStep-1]])[0]);f2lStep--;
+    }
+    showF2lStep();
+  }
+  async function playF2lSequence(){
+    if(f2lAnimating||f2lPlaying)return;
+    f2lPlaybackToken++;const token=f2lPlaybackToken;
+    f2lPlaying=true;$("f2lPlay").disabled=true;$("f2lPlay").textContent="Přehrávám…";
+    f2lStep=0;f2lDemoCube=makeF2lCaseCube(f2lActive);renderF2lDemo();showF2lStep();
+    for(const move of f2lActive.moves){
+      if(token!==f2lPlaybackToken)break;
+      await animateF2lMove(move);
+      if(token!==f2lPlaybackToken)break;
+      f2lStep++;showF2lStep();
+    }
+    f2lPlaying=false;$("f2lPlay").disabled=false;$("f2lPlay").textContent="Přehrát ukázku";showF2lStep();
   }
   let f2lPracticeHistory=[],f2lPracticeMoves=[];
   const practiceNotation=["U","U'","U2","R","R'","R2","L","L'","L2","F","F'","F2","D","D'","D2","B","B'","B2"];
@@ -332,9 +405,11 @@
     $("f2lPracticeStatus").className="f2l-practice-status";
     $("f2lPracticeStatus").textContent="Čekám na tvůj první tah.";
   }
-  function applyF2lPracticeMove(move){
+  async function applyF2lPracticeMove(move){
+    if(f2lAnimating||f2lPlaying)return;
     f2lPracticeHistory.push(f2lDemoCube.map(p=>({x:p.x,y:p.y,z:p.z,stickers:{...p.stickers}})));
-    f2lPracticeMoves.push(move);rotateF2lCube(f2lDemoCube,move);renderF2lDemo();
+    await animateF2lMove(move);
+    f2lPracticeMoves.push(move);
     $("f2lPracticeStatus").className="f2l-practice-status";
     $("f2lPracticeStatus").textContent="Tahy: "+f2lPracticeMoves.join(" ")+" · celkem "+f2lPracticeMoves.length;
   }
@@ -343,9 +418,11 @@
     for(const piece of f2lDemoCube)for(const [face,color] of Object.entries(piece.stickers))colorsByFace[face].add(color);
     return Object.values(colorsByFace).every(colors=>colors.size===1);
   }
-  $("f2lPracticeUndo").addEventListener("click",()=>{
-    if(!f2lPracticeHistory.length)return;
-    f2lDemoCube=f2lPracticeHistory.pop();f2lPracticeMoves.pop();renderF2lDemo();
+  $("f2lPracticeUndo").addEventListener("click",async()=>{
+    if(!f2lPracticeHistory.length||f2lAnimating||f2lPlaying)return;
+    const previousMove=f2lPracticeMoves[f2lPracticeMoves.length-1];
+    await animateF2lMove(inverseF2lMoves([previousMove])[0]);
+    f2lPracticeHistory.pop();f2lPracticeMoves.pop();
     $("f2lPracticeStatus").textContent=f2lPracticeMoves.length?"Tahy: "+f2lPracticeMoves.join(" ")+" · celkem "+f2lPracticeMoves.length:"Čekám na tvůj první tah.";
     $("f2lPracticeStatus").className="f2l-practice-status";
   });
@@ -368,12 +445,12 @@
   const endF2lDrag=()=>{f2lDrag=false;};
   $("f2lDemoStage").addEventListener("pointerup",endF2lDrag);
   $("f2lDemoStage").addEventListener("pointercancel",endF2lDrag);
-  $("f2lPrev").addEventListener("click",()=>{if(f2lStep>0){f2lStep--;showF2lStep();}});
-  $("f2lNext").addEventListener("click",()=>{f2lStep=f2lStep===f2lActive.moves.length?0:f2lStep+1;showF2lStep();});
-  $("f2lBack").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;renderF2lCatalog();});
+  $("f2lPrev").addEventListener("click",()=>stepF2lMove(-1));
+  $("f2lNext").addEventListener("click",()=>stepF2lMove(1));
+  $("f2lBack").addEventListener("click",()=>{if(f2lAnimating||f2lPlaying)return;clearTimeout(f2lPlaybackTimer);f2lPlaybackToken++;$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;renderF2lCatalog();});
   $("f2lMarkDone").addEventListener("click",()=>{if(!f2lActive)return;f2lProgress[f2lActive.id]=true;saveF2lProgress();$("f2lMarkDone").hidden=true;renderF2lCatalog();});
   $("f2lPlay").addEventListener("click",playF2lSequence);
-  $("f2lDemoReset").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);if(!$("f2lPracticePanel").hidden){resetF2lPractice();}else{f2lStep=0;showF2lStep();}});
+  $("f2lDemoReset").addEventListener("click",()=>{if(f2lAnimating||f2lPlaying)return;clearTimeout(f2lPlaybackTimer);if(!$("f2lPracticePanel").hidden){resetF2lPractice();}else{resetF2lDemoState();}});
   $("f2lRandom").addEventListener("click",()=>{const available=f2lCatalog.filter(item=>!f2lProgress[item.id]);const list=available.length?available:f2lCatalog;openF2lCase(list[Math.floor(Math.random()*list.length)].id);});
   $("f2lPractice").addEventListener("click",()=>{
     $("f2lStepCard").hidden=true;$("f2lMovesWrap").hidden=true;$("f2lPracticePanel").hidden=false;
@@ -383,7 +460,7 @@
     $("f2lPracticePanel").hidden=true;$("f2lStepCard").hidden=false;$("f2lMovesWrap").hidden=false;
     $("f2lPractice").hidden=false;$("f2lReveal").hidden=true;f2lStep=0;showF2lStep();
   });
-  $("f2lShowCatalog").addEventListener("click",()=>{clearTimeout(f2lPlaybackTimer);$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;});
+  $("f2lShowCatalog").addEventListener("click",()=>{if(f2lAnimating||f2lPlaying)return;clearTimeout(f2lPlaybackTimer);$("f2lLesson").hidden=true;$("f2lCatalogWrap").hidden=false;});
   renderF2lCatalog();
 
   // Stopwatch with seven phase splits
@@ -494,8 +571,9 @@
       e.preventDefault(); advanceTimer(); return;
     }
     if(!$("f2l").hidden && !$("f2lPracticePanel").hidden && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
-      const key=e.key.toUpperCase();
-      if(MOVE_DEF[key]){e.preventDefault();applyF2lPracticeMove(key+(e.shiftKey?"'":""));return;}
+      const key=e.key;
+      const base=key.length===1?key:"";
+      if(base&&F2L_MOVE_DEF[base]){e.preventDefault();applyF2lPracticeMove(base+(e.shiftKey?"'":""));return;}
     }
     if(!$("simulator").hidden && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
       const key=e.key.toUpperCase();
