@@ -8,7 +8,7 @@ Toto je samostatná, instalovatelná webová aplikace (PWA). Nevyžaduje přihl�
 - zamíchání, krok zpět a reset
 - samostatná sekce F2L trenéra se všemi 41 standardními případy v kategoriích CFOP
 - krokový průvodce tahy, 3D výchozí stav vytvořený z inverzní sekvence a přehrání řešení
-- procvičování tlačítky U/D/L/R/F/B, krok zpět, kontrola dokončení a ukládání zvládnutých případů
+- procvičování tlačítky U/D/L/R/F/B a speciálními tahy M/r/y, krok zpět, kontrola dokončení a ukládání zvládnutých případů
 - tři původní tréninkové úkoly: F/F′, vložení hrany do středu, základní F2L
 - stopky se sedmi fázemi a meziměřeními
 - osobní rekord celkem i rekordy jednotlivých fází
