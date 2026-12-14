@@ -316,13 +316,13 @@
       layer.style.transitionDuration=duration+"ms";
       el.appendChild(layer);
       pieces.forEach(node=>layer.appendChild(node));
-      f2lAnimating=true;
+      f2lAnimating=true;el.classList.add("is-turning");
       let done=false,fallback=null;
       const finish=()=>{
         if(done)return;
         done=true;clearTimeout(fallback);
         rotateF2lCube(f2lDemoCube,move);
-        f2lAnimating=false;
+        f2lAnimating=false;el.classList.remove("is-turning");
         renderF2lDemo();
         resolve();
       };
@@ -574,9 +574,8 @@
       e.preventDefault(); advanceTimer(); return;
     }
     if(!$("f2l").hidden && !$("f2lPracticePanel").hidden && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
-      const key=e.key;
-      const base=key.length===1?key:"";
-      if(base&&F2L_MOVE_DEF[base]){e.preventDefault();applyF2lPracticeMove(base+(e.shiftKey?"'":""));return;}
+      const key=e.key.toUpperCase();
+      if(MOVE_DEF[key]){e.preventDefault();applyF2lPracticeMove(key+(e.shiftKey?"'":""));return;}
     }
     if(!$("simulator").hidden && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){
       const key=e.key.toUpperCase();
