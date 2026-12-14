@@ -136,3 +136,6 @@ kbd{font:700 10px "DM Sans",sans-serif;border:1px solid #465673;background:#1a26
 .f2l-practice-actions button{font-size:10px;padding:9px 3px}
 .f2l-practice-status{font-size:11px;line-height:1.5;color:#b6c5d8;margin:11px 1px 0;min-height:18px}
 .f2l-practice-status.success{color:#a8efc5}.f2l-practice-status.error{color:#ffc1bd}
+
+.f2l-practice-label{font-size:10px;font-weight:800;letter-spacing:.7px;color:#93a5bd;margin:12px 0 7px}
+.f2l-practice-extra button{background:#302d49;border-color:#514b70;color:#ddd5ff}
