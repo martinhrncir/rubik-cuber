@@ -125,14 +125,14 @@
           <div class="f2l-lesson-heading"><div class="eyebrow">VYBRANÝ PŘÍPAD</div><h2 id="f2lLessonTitle"></h2></div>
           <p id="f2lLessonGoal" class="f2l-goal"></p>
           <div class="f2l-demo-panel">
-            <div class="f2l-demo-stage"><div class="cube" id="f2lCube" aria-label="Cvičná 3D Rubikova kostka"></div></div>
+            <div class="f2l-demo-stage" id="f2lDemoStage" aria-label="Tažením otáčej pohledem na cvičnou kostku"><div class="cube" id="f2lCube" aria-label="Cvičná 3D Rubikova kostka"></div></div>
             <p class="view-hint">Ukázková kostka je oddělená od simulátoru.</p>
             <div class="cube-actions">
               <button class="action-button secondary" id="f2lPlay" type="button">Přehrát ukázku</button>
               <button class="action-button secondary" id="f2lDemoReset" type="button">Reset ukázky</button>
             </div>
           </div>
-          <div class="f2l-step-card">
+          <div class="f2l-step-card" id="f2lStepCard">
             <div class="f2l-step-top"><span id="f2lStepCount" class="eyebrow">Krok 1 / 4</span><div class="f2l-step-track"><div id="f2lProgressBar"></div></div></div>
             <h3 id="f2lStepTitle"></h3>
             <p id="f2lStepText"></p>
@@ -146,6 +146,17 @@
             <div id="f2lMoves" class="algorithm"></div>
             <p id="f2lNote" class="small-note"></p>
           </div>
+          <section id="f2lPracticePanel" class="f2l-practice-panel" hidden>
+            <div class="eyebrow">TVŮJ POKUS</div>
+            <p class="f2l-practice-description">Zkus dostat obě vybrané kostky do správného slotu. Ostatní části kostky nech beze změny. Můžeš používat tahy tlačítky nebo klávesnicí.</p>
+            <div id="f2lPracticeMoveGrid" class="f2l-practice-moves"></div>
+            <div class="f2l-practice-actions">
+              <button id="f2lPracticeUndo" class="action-button secondary" type="button">Zpět tah</button>
+              <button id="f2lPracticeReset" class="action-button secondary" type="button">Nový pokus</button>
+              <button id="f2lPracticeCheck" class="action-button" type="button">Zkontrolovat</button>
+            </div>
+            <p id="f2lPracticeStatus" class="f2l-practice-status" aria-live="polite">Čekám na tvůj první tah.</p>
+          </section>
           <button id="f2lPractice" class="action-button secondary f2l-wide" type="button">Procvičit bez nápovědy</button>
           <button id="f2lReveal" class="action-button secondary f2l-wide" type="button" hidden>Zobrazit tahy</button>
           <button id="f2lMarkDone" class="start-button f2l-wide" type="button">Označit jako zvládnuté</button>
