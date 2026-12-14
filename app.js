@@ -298,7 +298,7 @@
 `.trim().split("\n").map(line=>{
     const [id,description,algorithm]=line.split("|");
     const number=Number(id);
-    const group=number<=16?"Bílá na boku · oba dílky nahoře":number<=24?"Bílá nahoře · oba dílky nahoře":number<=30?"Hrana už je ve slotu":number<=36?"Roh už je ve slotu":"Oba dílky už jsou ve slotech";
+    const group=number<=8?"Bílá nahoře · oba dílky nahoře":number<=24?"Bílá na boku · oba dílky nahoře":number<=30?"Hrana už je ve slotu":number<=36?"Roh už je ve slotu":"Oba dílky už jsou ve slotech";
     const moves=algorithm.split(/\s+/);
     const setup=id==="23"?"R U' R' U R U' R' U2 R U' R'".split(/\s+/):null;
     return {id,group,title:"F2L "+id+" · "+description,level:number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu",moves,setup,algorithm,description};
@@ -311,8 +311,8 @@
   let f2lDemoCube=createSolvedCube(),f2lPlaybackTimer=null;
   try{f2lProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"{}");}catch{f2lProgress={};}
   const F2L_GROUP_HINTS={
-    "Bílá na boku · oba dílky nahoře":"Bílá nálepka rohu míří dopředu nebo doprava. Najdi odpovídající hranu a sleduj, zda se barevné strany obou dílků mohou spojit přímo, nebo je potřeba jeden dílek nejprve odsunout.",
-    "Bílá nahoře · oba dílky nahoře":"Bílá nálepka rohu míří ke stropu. Nejdřív roh nakloň do strany, potom nastav hranu a dílky znovu spoj.",
+    "Bílá nahoře · oba dílky nahoře":"Bílá nálepka rohu míří ke stropu. Všechny případy v této skupině mají oba dílky v horní vrstvě; nejprve najdi odpovídající hranu a potom je spoj.",
+    "Bílá na boku · oba dílky nahoře":"Bílá nálepka rohu míří dopředu nebo doprava, nikoli ke stropu. Oba dílky jsou stále v horní vrstvě; podle orientace barevných nálepek najdi správné spojení.",
     "Hrana už je ve slotu":"Hrana už leží ve střední vrstvě. Uvolni ji z jejího slotu, spoj ji s odpovídajícím rohem a oba dílky zasuň společně.",
     "Roh už je ve slotu":"Roh už sedí dole. Vytáhni ho zpět do horní vrstvy, aniž bys zbytečně rozhodil hotový kříž, a vytvoř pár s hranou.",
     "Oba dílky už jsou ve slotech":"Roh i hrana jsou ve spodních dvou vrstvách, ale netvoří správný pár. Vytáhni je, oprav orientaci a vlož je společně."
