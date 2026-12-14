@@ -6,7 +6,10 @@ Toto je samostatná, instalovatelná webová aplikace (PWA). Nevyžaduje přihl�
 - 3D simulátor kostky 3×3 s ovládáním U, D, L, R, F, B a opačnými tahy
 - otáčení pohledu tažením prstem nebo myší
 - zamíchání, krok zpět a reset
-- tři tréninkové úkoly: F/F′, vložení hrany do středu, F2L
+- samostatná sekce F2L trenéra se všemi 41 standardními případy v kategoriích CFOP
+- krokový průvodce tahy, 3D výchozí stav vytvořený z inverzní sekvence a přehrání řešení
+- procvičování tlačítky U/D/L/R/F/B, krok zpět, kontrola dokončení a ukládání zvládnutých případů
+- tři původní tréninkové úkoly: F/F′, vložení hrany do středu, základní F2L
 - stopky se sedmi fázemi a meziměřeními
 - osobní rekord celkem i rekordy jednotlivých fází
 - zrušení rozpracovaného pokusu bez zápisu do rekordů
