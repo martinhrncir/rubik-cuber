@@ -319,32 +319,52 @@
   };
   function saveF2lProgress(){localStorage.setItem(F2L_PROGRESS_KEY,JSON.stringify(f2lProgress));}
   function renderF2lThumbnail(item){
-    const preview=document.createElement("div");
+    const preview=document.createElement("span");
     preview.className="f2l-case-preview";
     preview.setAttribute("aria-hidden","true");
-    const mini=document.createElement("div");
-    mini.className="cube f2l-thumb-cube";
-    // Position the full-size 3D model by its center, then scale it into the preview window.
-    Object.assign(mini.style,{
-      position:"absolute",left:"50%",top:"50%",width:"168px",height:"168px",
-      marginLeft:"-84px",marginTop:"-84px",display:"block",
-      transformStyle:"preserve-3d",transformOrigin:"50% 50%",
-      transform:"rotateX(-25deg) rotateY(-35deg) scale(.31)",
-      transition:"none",pointerEvents:"none"
-    });
+
+    const svgNS="http://www.w3.org/2000/svg";
+    const svg=document.createElementNS(svgNS,"svg");
+    svg.setAttribute("class","f2l-thumb-svg");
+    svg.setAttribute("viewBox","12 22 68 60");
+    svg.setAttribute("role","presentation");
+
+    const colors={
+      white:"#f5f4ed",yellow:"#f3cf36",green:"#25a66a",
+      blue:"#347ed1",red:"#d94843",orange:"#ed8735"
+    };
     const state=makeF2lCaseCube(item);
-    state.forEach(piece=>{
-      const cubie=document.createElement("div");
-      cubie.className="cubie";
-      cubie.style.transform="translate3d("+(piece.x*57)+"px,"+(-piece.y*57)+"px,"+(piece.z*57)+"px)";
-      for(const [face,color] of Object.entries(piece.stickers)){
-        const sticker=document.createElement("div");
-        sticker.className="sticker "+face.toLowerCase()+" color-"+color;
-        cubie.appendChild(sticker);
-      }
-      mini.appendChild(cubie);
-    });
-    preview.appendChild(mini);
+    const pieceAt=(x,y,z)=>state.find(piece=>piece.x===x&&piece.y===y&&piece.z===z);
+    const addTile=(points,color)=>{
+      const polygon=document.createElementNS(svgNS,"polygon");
+      polygon.setAttribute("points",points.map(point=>point.join(",")).join(" "));
+      polygon.setAttribute("fill",colors[color]||"#202a3c");
+      polygon.setAttribute("stroke","#111a28");
+      polygon.setAttribute("stroke-width","1.35");
+      polygon.setAttribute("stroke-linejoin","round");
+      svg.appendChild(polygon);
+    };
+
+    // Top face (U): each cell is a true sticker from the case's upper layer.
+    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+      const piece=pieceAt(col-1,1,row-1);
+      const x=39+col*12-row*7,y=28+row*4;
+      addTile([[x,y],[x+12,y],[x+5,y+4],[x-7,y+4]],piece?.stickers?.U);
+    }
+    // Right face (R): front-to-back columns, top-to-bottom rows.
+    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+      const piece=pieceAt(1,1-row,1-col);
+      const x=54+col*7,y=40-col*4+row*12;
+      addTile([[x,y],[x+7,y-4],[x+7,y+8],[x,y+12]],piece?.stickers?.R);
+    }
+    // Front face (F): regular square grid for easy color recognition.
+    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+      const piece=pieceAt(col-1,1-row,1);
+      const x=18+col*12,y=40+row*12;
+      addTile([[x,y],[x+12,y],[x+12,y+12],[x,y+12]],piece?.stickers?.F);
+    }
+
+    preview.appendChild(svg);
     return preview;
   }
   function renderF2lCatalog(){
