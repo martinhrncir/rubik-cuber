@@ -326,7 +326,7 @@
     const svgNS="http://www.w3.org/2000/svg";
     const svg=document.createElementNS(svgNS,"svg");
     svg.setAttribute("class","f2l-thumb-svg");
-    svg.setAttribute("viewBox","12 22 68 60");
+    svg.setAttribute("viewBox","14 14 74 66");
     svg.setAttribute("role","presentation");
 
     const colors={
@@ -348,14 +348,14 @@
     // Top face (U): each cell is a true sticker from the case's upper layer.
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
       const piece=pieceAt(col-1,1,row-1);
-      const x=39+col*12-row*7,y=28+row*4;
-      addTile([[x,y],[x+12,y],[x+5,y+4],[x-7,y+4]],piece?.stickers?.U);
+      const x=48+col*12-row*10,y=19+row*7;
+      addTile([[x,y],[x+12,y],[x+2,y+7],[x-10,y+7]],piece?.stickers?.U);
     }
     // Right face (R): front-to-back columns, top-to-bottom rows.
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
       const piece=pieceAt(1,1-row,1-col);
-      const x=54+col*7,y=40-col*4+row*12;
-      addTile([[x,y],[x+7,y-4],[x+7,y+8],[x,y+12]],piece?.stickers?.R);
+      const x=54+col*10,y=40-col*7+row*12;
+      addTile([[x,y],[x+10,y-7],[x+10,y+5],[x,y+12]],piece?.stickers?.R);
     }
     // Front face (F): regular square grid for easy color recognition.
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
