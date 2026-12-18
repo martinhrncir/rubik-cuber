@@ -335,12 +335,13 @@
     };
     const state=makeF2lCaseCube(item);
     const pieceAt=(x,y,z)=>state.find(piece=>piece.x===x&&piece.y===y&&piece.z===z);
-    const addTile=(points,color)=>{
+    const addTile=(points,color,piece)=>{
       const polygon=document.createElementNS(svgNS,"polygon");
+      const highlighted=piece&&F2L_TARGET_PIECE_KEYS.has(f2lPieceColorKey(piece));
       polygon.setAttribute("points",points.map(point=>point.join(",")).join(" "));
-      polygon.setAttribute("fill",colors[color]||"#202a3c");
-      polygon.setAttribute("stroke","#111a28");
-      polygon.setAttribute("stroke-width","1.35");
+      polygon.setAttribute("fill",highlighted?(colors[color]||"#202a3c"):"#101725");
+      polygon.setAttribute("stroke",highlighted?"#111a28":"#080d16");
+      polygon.setAttribute("stroke-width",highlighted?"1.35":"1.15");
       polygon.setAttribute("stroke-linejoin","round");
       svg.appendChild(polygon);
     };
@@ -349,19 +350,19 @@
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
       const piece=pieceAt(col-1,1,row-1);
       const x=48+col*12-row*10,y=19+row*7;
-      addTile([[x,y],[x+12,y],[x+2,y+7],[x-10,y+7]],piece?.stickers?.U);
+      addTile([[x,y],[x+12,y],[x+2,y+7],[x-10,y+7]],piece?.stickers?.U,piece);
     }
     // Right face (R): front-to-back columns, top-to-bottom rows.
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
       const piece=pieceAt(1,1-row,1-col);
       const x=54+col*10,y=40-col*7+row*12;
-      addTile([[x,y],[x+10,y-7],[x+10,y+5],[x,y+12]],piece?.stickers?.R);
+      addTile([[x,y],[x+10,y-7],[x+10,y+5],[x,y+12]],piece?.stickers?.R,piece);
     }
     // Front face (F): regular square grid for easy color recognition.
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
       const piece=pieceAt(col-1,1-row,1);
       const x=18+col*12,y=40+row*12;
-      addTile([[x,y],[x+12,y],[x+12,y+12],[x,y+12]],piece?.stickers?.F);
+      addTile([[x,y],[x+12,y],[x+12,y+12],[x,y+12]],piece?.stickers?.F,piece);
     }
 
     preview.appendChild(svg);
