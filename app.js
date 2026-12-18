@@ -252,56 +252,56 @@
   });
 
   // F2L trainer: isolated teaching cube, guided examples and local mastery tracking.
-  const F2L_PROGRESS_KEY = "kostka-3x3-f2l-progress-v1";
+  const F2L_PROGRESS_KEY = "kostka-3x3-f2l-progress-v2";
   const F2L_CASES = `
-01|Bílá nahoře · hrana vlevo, přední barva nahoře|U2 R U R' U R U' R'
-02|Bílá nahoře · hrana vzadu, pravá barva nahoře|F' L' U2 L F
-03|Bílá nahoře · hrana vzadu, přední barva nahoře|U R U2 R' U R U' R'
-04|Bílá nahoře · hrana vlevo, pravá barva nahoře|y U' L' U2 L U' L' U L
-05|Bílá nahoře · hrana vpředu, přední barva nahoře|U F R' F' R U R U R'
-06|Bílá nahoře · hrana vpravo, pravá barva nahoře|F U R U' R' F' R U' R'
-07|Bílá nahoře · hrana vpravo, přední barva nahoře|R U2 R' U' R U R'
-08|Bílá nahoře · hrana vpředu, pravá barva nahoře|y L' U2 L U L' U' L
-09|Bílá vpravo · hrana vzadu, přední barva nahoře|R U R'
-10|Bílá vpředu · hrana vlevo, pravá barva nahoře|y L' U' L
-11|Bílá vpravo · hrana vlevo, přední barva nahoře|U' R U R' U R U R'
-12|Bílá vpředu · hrana vzadu, pravá barva nahoře|y U L' U' L U' L' U' L
-13|Bílá vpravo · hrana vpředu, přední barva nahoře|R' U2 R2 U R2 U R
-14|Bílá vpředu · hrana vpravo, pravá barva nahoře|L U2 L2 U' L2 U' L'
-15|Bílá vpravo · hrana vpravo, přední barva nahoře|U' R U' R' U R U R'
-16|Bílá vpředu · hrana vpředu, pravá barva nahoře|y U L' U L U' L' U' L
-17|Bílá vpravo · hrana vpředu, pravá barva nahoře|y U' L' U L
-18|Bílá vpředu · hrana vpravo, přední barva nahoře|U R U' R'
-19|Bílá vpravo · hrana vzadu, pravá barva nahoře|r' U2 R2 U R2 U r
-20|Bílá vpředu · hrana vlevo, přední barva nahoře|U' R U2 R' U2 R U' R'
-21|Bílá vpředu · hrana vzadu, přední barva nahoře|U' R U R' U2 R U' R'
-22|Bílá vpravo · hrana vlevo, pravá barva nahoře|U' r U' R' U R U r'
-23|Bílá vpředu · hrana vpředu, přední barva nahoře|U R U' R' U' R U' R' U R U' R'
-24|Bílá vpravo · hrana vpravo, pravá barva nahoře|R U' R' y U2 L' U' L
-25|Hrana ve slotu · správně orientovaná, bílá vpravo|U R U R' U2 R U R'
-26|Hrana ve slotu · správně orientovaná, bílá vpředu|U' R U' R' U2 R U' R'
-27|Hrana ve slotu · převrácená, bílá vpravo|U F' U' F U' R U R'
-28|Hrana ve slotu · převrácená, bílá vpředu|U2 R U R' F R' F' R
-29|Hrana ve slotu · správně orientovaná, bílá nahoře|U R U' R' U R U' R' U R U' R'
-30|Hrana ve slotu · převrácená, bílá nahoře|R U' R' F' U2 F
-31|Roh ve slotu · bílá vpravo|R U R' U' R U R'
-32|Roh ve slotu · bílá vpředu|R' F R F' R' F R F'
-33|Roh ve slotu · bílá vpředu, hrana vpravo|R U' R' U R U' R'
-34|Roh ve slotu · bílá vpravo, hrana vpředu|y L' U L U' L' U L
-35|Roh ve slotu · bílá dole, hrana vpravo|R' F' R U R U' R' F
-36|Roh ve slotu · bílá dole, hrana vpředu|U R U' R' F R' F' R
-37|Oba dílky ve slotu · bílá vpravo, hrana správně|R U' R' U R U2 R' U R U' R'
-38|Oba dílky ve slotu · bílá vpředu, hrana správně|R U' R' U' R U R' U2 R U' R'
-39|Oba dílky ve slotu · bílá vpravo, hrana převrácená|R U' R' F' L' U2 L F
-40|Oba dílky ve slotu · bílá vpředu, hrana převrácená|F' L' U2 L F R U R'
-41|Oba dílky ve slotu · bílá dole, hrana převrácená|R2 U2 F R2 F' U2 R' U R'
+01|Bílá vpředu · hrana vpravo, přední barva nahoře|U R U' R'
+02|Bílá vpravo · hrana vpředu, pravá barva nahoře|U' F' U F
+03|Bílá vpředu · hrana vlevo, pravá barva nahoře|F' U' F
+04|Bílá vpravo · hrana vzadu, přední barva nahoře|R U R'
+05|Bílá vpředu · hrana vzadu, přední barva nahoře|U' R U R' U2 R U' R'
+06|Bílá vpravo · hrana vlevo, pravá barva nahoře|U' r U' R' U R U r'
+07|Bílá vpředu · hrana vlevo, přední barva nahoře|U' R U2 R' U2 R U' R'
+08|Bílá vpravo · hrana vzadu, pravá barva nahoře|U F' U2 F U2 F' U F
+09|Bílá vpředu · hrana vzadu, pravá barva nahoře|U' R U' R' U F' U' F
+10|Bílá vpravo · hrana vlevo, přední barva nahoře|U' R U R' U R U R'
+11|Bílá vpředu · hrana vpravo, pravá barva nahoře|U' R U2 R' U F' U' F
+12|Bílá vpravo · hrana vpředu, přední barva nahoře|R U' R' U R U' R' U2 R U' R'
+13|Bílá vpředu · hrana vpředu, pravá barva nahoře|U F' U F U' F' U' F
+14|Bílá vpravo · hrana vpravo, přední barva nahoře|U' R U' R' U R U R'
+15|Bílá vpředu · hrana vpředu, přední barva nahoře|R' D' R U' R' D R U R U' R'
+16|Bílá vpravo · hrana vpravo, pravá barva nahoře|R U' R' U2 F' U' F
+17|Bílá nahoře · hrana vpravo, přední barva nahoře|R U2 R' U' R U R'
+18|Bílá nahoře · hrana vpředu, pravá barva nahoře|F' U2 F U F' U' F
+19|Bílá nahoře · hrana vzadu, přední barva nahoře|U R U2 R' U R U' R'
+20|Bílá nahoře · hrana vlevo, pravá barva nahoře|U' F' U2 F U' F' U F
+21|Bílá nahoře · hrana vlevo, přední barva nahoře|R U' R' U2 R U R'
+22|Bílá nahoře · hrana vzadu, pravá barva nahoře|r U' r' U2 r U r'
+23|Bílá nahoře · hrana vpředu, přední barva nahoře|U R U' R' U' R U' R' U R U' R'
+24|Bílá nahoře · hrana vpravo, pravá barva nahoře|F U R U' R' F' R U' R'
+25|Roh ve slotu · bílá dole, hrana vpravo, přední barva nahoře|U' R' F R F' R U R'
+26|Roh ve slotu · bílá dole, hrana vpředu, pravá barva nahoře|U R U' R' F R' F' R
+27|Roh ve slotu · bílá vpředu, hrana vpravo, přední barva nahoře|R U' R' U R U' R'
+28|Roh ve slotu · bílá vpravo, hrana vpředu, pravá barva nahoře|R U R' U' F R' F' R
+29|Roh ve slotu · bílá vpředu, hrana vpředu, pravá barva nahoře|R' F R F' R' F R F'
+30|Roh ve slotu · bílá vpravo, hrana vpravo, přední barva nahoře|R U R' U' R U R'
+31|Hrana ve slotu · převrácená, bílá nahoře|U' R' F R F' R U' R'
+32|Hrana ve slotu · správně orientovaná, bílá nahoře|R U R' U' R U R' U' R U R'
+33|Hrana ve slotu · správně orientovaná, bílá vpředu|U' R U' R' U2 R U' R'
+34|Hrana ve slotu · správně orientovaná, bílá vpravo|U R U R' U2 R U R'
+35|Hrana ve slotu · převrácená, bílá vpředu|U' R U R' U F' U' F
+36|Hrana ve slotu · převrácená, bílá vpravo|U F' U' F U' R U R'
+37|Oba dílky ve slotu · bílá dole, hrana převrácená|R2 U2 F R2 F' U2 R' U R'
+38|Oba dílky ve slotu · bílá vpředu, hrana správně orientovaná|R U' R' U' R U R' U2 R U' R'
+39|Oba dílky ve slotu · bílá vpravo, hrana správně orientovaná|R U' R' U R U2 R' U R U' R'
+40|Oba dílky ve slotu · bílá vpředu, hrana převrácená|r U' r' U2 r U r' R U R'
+41|Oba dílky ve slotu · bílá vpravo, hrana převrácená|R U' R' r U' r' U2 r U r'
 `.trim().split("\n").map(line=>{
     const [id,description,algorithm]=line.split("|");
     const number=Number(id);
-    const group=number<=8?"Bílá nahoře · oba dílky nahoře":number<=24?"Bílá na boku · oba dílky nahoře":number<=30?"Hrana už je ve slotu":number<=36?"Roh už je ve slotu":"Oba dílky už jsou ve slotech";
+    const group=number<=24?"Oba dílky nahoře":number<=30?"Roh už je ve slotu":number<=36?"Hrana už je ve slotu":"Oba dílky už jsou ve slotech";
+    const level=number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu";
     const moves=algorithm.split(/\s+/);
-    const setup=id==="23"?"R U' R' U R U' R' U2 R U' R'".split(/\s+/):null;
-    return {id,group,title:"F2L "+id+" · "+description,level:number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu",moves,setup,algorithm,description};
+    return {id,group,title:"F2L "+id+" · "+description,level,moves,setup:null,algorithm,description};
   });
   const f2lCatalog = F2L_CASES;
   function inverseF2lMoves(moves){
@@ -311,11 +311,10 @@
   let f2lDemoCube=createSolvedCube(),f2lPlaybackTimer=null;
   try{f2lProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"{}");}catch{f2lProgress={};}
   const F2L_GROUP_HINTS={
-    "Bílá nahoře · oba dílky nahoře":"Bílá nálepka rohu míří ke stropu. Všechny případy v této skupině mají oba dílky v horní vrstvě; nejprve najdi odpovídající hranu a potom je spoj.",
-    "Bílá na boku · oba dílky nahoře":"Bílá nálepka rohu míří dopředu nebo doprava, nikoli ke stropu. Oba dílky jsou stále v horní vrstvě; podle orientace barevných nálepek najdi správné spojení.",
-    "Hrana už je ve slotu":"Hrana už leží ve střední vrstvě. Uvolni ji z jejího slotu, spoj ji s odpovídajícím rohem a oba dílky zasuň společně.",
-    "Roh už je ve slotu":"Roh už sedí dole. Vytáhni ho zpět do horní vrstvy, aniž bys zbytečně rozhodil hotový kříž, a vytvoř pár s hranou.",
-    "Oba dílky už jsou ve slotech":"Roh i hrana jsou ve spodních dvou vrstvách, ale netvoří správný pár. Vytáhni je, oprav orientaci a vlož je společně."
+    "Oba dílky nahoře":"Roh i hrana jsou v horní vrstvě. Hledáš dvojici pro slot mezi modrou přední a červenou pravou stěnou; sleduj bílou nálepku rohu a orientaci hrany.",
+    "Roh už je ve slotu":"Roh už sedí ve spodním modro-červeném slotu. Opatrně ho vyjmi, spoj s odpovídající hranou a oba dílky vlož společně.",
+    "Hrana už je ve slotu":"Hrana už leží ve střední vrstvě modro-červeného slotu. Uvolni ji, spoj s rohem a vrať správně orientovaný pár.",
+    "Oba dílky už jsou ve slotech":"Roh i hrana už jsou ve slotu, ale nejsou správně spojené nebo orientované. Vyjmi je, oprav jejich polohu a vlož je společně."
   };
   function saveF2lProgress(){localStorage.setItem(F2L_PROGRESS_KEY,JSON.stringify(f2lProgress));}
   function renderF2lThumbnail(item){
@@ -499,7 +498,7 @@
     const total=f2lActive.moves.length;
     $("f2lStepCount").textContent=f2lStep===0?"Výchozí stav · 0 / "+total:"Tah "+f2lStep+" / "+total;
     $("f2lStepTitle").textContent=f2lStep===0?"Rozpoznej případ":"Proveď tah "+f2lActive.moves[f2lStep-1];
-    $("f2lStepText").textContent=f2lStep===0?F2L_GROUP_HINTS[f2lActive.group]+" Případ je zobrazený pro přední pravý slot; bílá je dole a žlutá nahoře.":describeF2lMove(f2lActive.moves[f2lStep-1]);
+    $("f2lStepText").textContent=f2lStep===0?F2L_GROUP_HINTS[f2lActive.group]+" Případ je zobrazený pro přední pravý slot: bílá dole, žlutá nahoře, modrá vpředu a červená vpravo.":describeF2lMove(f2lActive.moves[f2lStep-1]);
     $("f2lProgressBar").style.width=(f2lStep/total*100)+"%";
     $("f2lPrev").disabled=f2lStep===0||f2lAnimating||f2lPlaying;
     $("f2lNext").disabled=f2lAnimating||f2lPlaying;
@@ -514,7 +513,7 @@
     clearTimeout(f2lPlaybackTimer);f2lPlaybackToken++;
     f2lActive=f2lCatalog.find(item=>item.id===id);f2lStep=0;
     $("f2lLesson").hidden=false;$("f2lCatalogWrap").hidden=true;$("f2lLessonTitle").textContent=f2lActive.title;
-    $("f2lLessonGoal").textContent="Vyřeš přední pravý F2L slot. Drž bílý kříž dole a žlutou stěnu nahoře.";
+    $("f2lLessonGoal").textContent="Vyřeš přední pravý F2L slot. Drž bílý kříž dole, žlutou nahoře, modrou vpředu a červenou vpravo.";
     $("f2lMovesWrap").hidden=false;$("f2lPracticePanel").hidden=true;$("f2lStepCard").hidden=false;$("f2lPractice").hidden=false;$("f2lPlay").hidden=false;$("f2lReveal").hidden=true;$("f2lMarkDone").hidden=!!f2lProgress[id];
     resetF2lDemoState();
     $("f2lLesson").scrollIntoView({behavior:"smooth",block:"start"});
