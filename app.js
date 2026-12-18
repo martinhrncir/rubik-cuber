@@ -335,9 +335,9 @@
     };
     const state=makeF2lCaseCube(item);
     const pieceAt=(x,y,z)=>state.find(piece=>piece.x===x&&piece.y===y&&piece.z===z);
-    const addTile=(points,color,piece)=>{
+    const addTile=(points,color,piece,face)=>{
       const polygon=document.createElementNS(svgNS,"polygon");
-      const highlighted=piece&&F2L_TARGET_PIECE_KEYS.has(f2lPieceColorKey(piece));
+      const highlighted=(piece&&F2L_TARGET_PIECE_KEYS.has(f2lPieceColorKey(piece)))||face==="F"||face==="R";
       polygon.setAttribute("points",points.map(point=>point.join(",")).join(" "));
       polygon.setAttribute("fill",highlighted?(colors[color]||"#202a3c"):"#101725");
       polygon.setAttribute("stroke",highlighted?"#111a28":"#080d16");
@@ -350,19 +350,19 @@
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
       const piece=pieceAt(col-1,1,row-1);
       const x=48+col*12-row*10,y=19+row*7;
-      addTile([[x,y],[x+12,y],[x+2,y+7],[x-10,y+7]],piece?.stickers?.U,piece);
+      addTile([[x,y],[x+12,y],[x+2,y+7],[x-10,y+7]],piece?.stickers?.U,piece,"U");
     }
     // Right face (R): front-to-back columns, top-to-bottom rows.
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
       const piece=pieceAt(1,1-row,1-col);
       const x=54+col*10,y=40-col*7+row*12;
-      addTile([[x,y],[x+10,y-7],[x+10,y+5],[x,y+12]],piece?.stickers?.R,piece);
+      addTile([[x,y],[x+10,y-7],[x+10,y+5],[x,y+12]],piece?.stickers?.R,piece,"R");
     }
     // Front face (F): regular square grid for easy color recognition.
     for(let row=0;row<3;row++)for(let col=0;col<3;col++){
       const piece=pieceAt(col-1,1-row,1);
       const x=18+col*12,y=40+row*12;
-      addTile([[x,y],[x+12,y],[x+12,y+12],[x,y+12]],piece?.stickers?.F,piece);
+      addTile([[x,y],[x+12,y],[x+12,y+12],[x,y+12]],piece?.stickers?.F,piece,"F");
     }
 
     preview.appendChild(svg);
@@ -433,11 +433,16 @@
     f2lDemoCube.forEach((p,index)=>{
       const cubie=document.createElement("div");
       const isTargetPiece=F2L_TARGET_PIECE_KEYS.has(f2lPieceColorKey(p));
-      cubie.className="cubie "+(isTargetPiece?"f2l-highlight":"f2l-dimmed");
+      cubie.className="cubie"+(isTargetPiece?" f2l-highlight":"");
       cubie.dataset.x=String(p.x);cubie.dataset.y=String(p.y);cubie.dataset.z=String(p.z);
       cubie.dataset.pieceIndex=String(index);
       cubie.style.transform="translate3d("+(p.x*57)+"px,"+(-p.y*57)+"px,"+(p.z*57)+"px)";
-      for(const [face,color] of Object.entries(p.stickers)){const sticker=document.createElement("div");sticker.className="sticker "+face.toLowerCase()+" color-"+color;cubie.appendChild(sticker);}
+      for(const [face,color] of Object.entries(p.stickers)){
+        const sticker=document.createElement("div");
+        const keepColor=isTargetPiece||face==="F"||face==="R";
+        sticker.className="sticker "+face.toLowerCase()+" color-"+color+(keepColor?"":" f2l-dimmed-sticker");
+        cubie.appendChild(sticker);
+      }
       el.appendChild(cubie);
     });
     el.style.setProperty("--view-x",viewX+"deg");el.style.setProperty("--view-y",viewY+"deg");
