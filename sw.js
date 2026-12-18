@@ -1,4 +1,4 @@
-const CACHE_NAME = "kostka-3x3-pwa-v15";
+const CACHE_NAME = "kostka-3x3-pwa-v16";
 const ASSETS = [
   "./",
   "./index.html",
