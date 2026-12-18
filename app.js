@@ -415,11 +415,24 @@
     (item.setup||inverseF2lMoves(item.moves)).forEach(move=>rotateF2lCube(target,move));
     return target;
   }
+  function f2lPieceColorKey(piece){
+    return Object.values(piece.stickers).sort().join("|");
+  }
+  // The target pair is the corner and edge that belong in the front-right F2L slot
+  // after the teaching cube is oriented with white on the bottom.
+  const F2L_TARGET_PIECE_KEYS=(()=>{
+    const solved=createF2lSolvedCube();
+    return new Set(solved
+      .filter(piece=>(piece.x===1&&piece.y===-1&&piece.z===1)||(piece.x===1&&piece.y===0&&piece.z===1))
+      .map(f2lPieceColorKey));
+  })();
   let f2lAnimating=false,f2lPlaying=false,f2lPlaybackToken=0;
   function renderF2lDemo(){
     const el=$("f2lCube");el.innerHTML="";
     f2lDemoCube.forEach((p,index)=>{
-      const cubie=document.createElement("div");cubie.className="cubie";
+      const cubie=document.createElement("div");
+      const isTargetPiece=F2L_TARGET_PIECE_KEYS.has(f2lPieceColorKey(p));
+      cubie.className="cubie "+(isTargetPiece?"f2l-highlight":"f2l-dimmed");
       cubie.dataset.x=String(p.x);cubie.dataset.y=String(p.y);cubie.dataset.z=String(p.z);
       cubie.dataset.pieceIndex=String(index);
       cubie.style.transform="translate3d("+(p.x*57)+"px,"+(-p.y*57)+"px,"+(p.z*57)+"px)";
