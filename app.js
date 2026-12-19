@@ -252,11 +252,13 @@
   });
 
   // F2L trainer: isolated teaching cube, guided examples and local mastery tracking.
-  const F2L_PROGRESS_KEY = "kostka-3x3-f2l-progress-v2";
+  const F2L_PROGRESS_KEY = "kostka-3x3-f2l-progress-v3";
   const F2L_CASES = `
-I|Bílá na boku · horní barvy stejné|U R U' R'
-T|Bílá na boku · horní barvy různé|U' R U' R' U F' U' F
-W|Bílá nahoře · nejprve srovnej hranu podle středu|R U2 R' U' R U R'
+01|Bílá vpravo · hrana vzadu|R U R'
+02|Bílá vpředu · hrana vlevo|F' U' F
+03|Bílá vpředu · hrana vpravo|U R U' R'
+04|Bílá vpravo · hrana vpředu|U' F' U F
+05|Bílá nahoře · srovnej hranu podle středu|R U2 R' U' R U R'
 25|Roh ve slotu · bílá dole, hrana vpravo, přední barva nahoře|U' R' F R F' R U R'
 26|Roh ve slotu · bílá dole, hrana vpředu, pravá barva nahoře|U R U' R' F R' F' R
 27|Roh ve slotu · bílá vpředu, hrana vpravo, přední barva nahoře|R U' R' U R U' R'
@@ -277,8 +279,8 @@ W|Bílá nahoře · nejprve srovnej hranu podle středu|R U2 R' U' R U R'
 `.trim().split("\n").map(line=>{
     const [id,description,algorithm]=line.split("|");
     const number=Number(id);
-    const basic=["I","T","W"].includes(id);
-    const group=basic?"Oba dílky nahoře":number<=30?"Roh už je ve slotu":number<=36?"Hrana už je ve slotu":"Oba dílky už jsou ve slotech";
+    const basic=number<=5;
+    const group=basic?"Základní pozice · oba dílky nahoře":number<=30?"Roh už je ve slotu":number<=36?"Hrana už je ve slotu":"Oba dílky už jsou ve slotech";
     const level=basic?"Základní varianta":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu";
     const moves=algorithm.split(/\s+/);
     return {id,group,title:"F2L "+id+" · "+description,level,moves,setup:null,algorithm,description};
@@ -289,9 +291,16 @@ W|Bílá nahoře · nejprve srovnej hranu podle středu|R U2 R' U' R U R'
   }
   let f2lActive=null,f2lStep=0,f2lProgress={};
   let f2lDemoCube=createSolvedCube(),f2lPlaybackTimer=null;
-  try{f2lProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"{}");}catch{f2lProgress={};}
+  try{
+    const currentProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"null");
+    if(currentProgress&&typeof currentProgress==="object")f2lProgress=currentProgress;
+    else{
+      const previousProgress=JSON.parse(localStorage.getItem("kostka-3x3-f2l-progress-v2")||"{}");
+      f2lProgress=Object.fromEntries(Object.entries(previousProgress).filter(([id,done])=>/^\d+$/.test(id)&&Number(id)>=25&&Number(id)<=41&&done));
+    }
+  }catch{f2lProgress={};}
   const F2L_GROUP_HINTS={
-    "Oba dílky nahoře":"Tady se neuč 24 natočení zvlášť. Stačí rozpoznat tři základní situace: I – bílá je na boku a horní barvy rohu a hrany jsou stejné; T – bílá je na boku a horní barvy jsou různé; W – bílá míří nahoru. Levá a pravá varianta jsou jen zrcadlové. Hranu si srovnej tahem U, U' nebo U2; pokud překáží roh, dočasně ho odsuň, posuň hranu a roh vrať. Drž bílou dole, žlutou nahoře, modrou vpředu a červenou vpravo.",
+    "Základní pozice · oba dílky nahoře":"Nauč se pět základních pozic. 1: bílá vpravo, hrana vzadu (R U R'). 2: bílá vpředu, hrana vlevo (F' U' F). 3: bílá vpředu, hrana vpravo (U R U' R'). 4: bílá vpravo, hrana vpředu (U' F' U F). 5: bílá nahoře – nejprve srovnej hranu podle středu a potom roh nakloň do strany. Vždy drž bílou dole, žlutou nahoře, modrou vpředu a červenou vpravo.",
     "Roh už je ve slotu":"Roh už sedí ve spodním modro-červeném slotu. Opatrně ho vyjmi, spoj s odpovídající hranou a oba dílky vlož společně.",
     "Hrana už je ve slotu":"Hrana už leží ve střední vrstvě modro-červeného slotu. Uvolni ji, spoj s rohem a vrať správně orientovaný pár.",
     "Oba dílky už jsou ve slotech":"Roh i hrana už jsou ve slotu, ale nejsou správně spojené nebo orientované. Vyjmi je, oprav jejich polohu a vlož je společně."
@@ -478,7 +487,7 @@ W|Bílá nahoře · nejprve srovnej hranu podle středu|R U2 R' U' R U R'
     const total=f2lActive.moves.length;
     $("f2lStepCount").textContent=f2lStep===0?"Výchozí stav · 0 / "+total:"Tah "+f2lStep+" / "+total;
     $("f2lStepTitle").textContent=f2lStep===0?"Rozpoznej případ":"Proveď tah "+f2lActive.moves[f2lStep-1];
-    $("f2lStepText").textContent=f2lStep===0?F2L_GROUP_HINTS[f2lActive.group]+" Případ je zobrazený pro přední pravý slot: bílá dole, žlutá nahoře, modrá vpředu a červená vpravo.":describeF2lMove(f2lActive.moves[f2lStep-1]);
+    $("f2lStepText").textContent=f2lStep===0?F2L_GROUP_HINTS[f2lActive.group]+" Drž bílou dole, žlutou nahoře, modrou vpředu a červenou vpravo.":describeF2lMove(f2lActive.moves[f2lStep-1]);
     $("f2lProgressBar").style.width=(f2lStep/total*100)+"%";
     $("f2lPrev").disabled=f2lStep===0||f2lAnimating||f2lPlaying;
     $("f2lNext").disabled=f2lAnimating||f2lPlaying;
