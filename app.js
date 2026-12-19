@@ -254,30 +254,9 @@
   // F2L trainer: isolated teaching cube, guided examples and local mastery tracking.
   const F2L_PROGRESS_KEY = "kostka-3x3-f2l-progress-v2";
   const F2L_CASES = `
-01|Bílá vpředu · hrana vpravo, přední barva nahoře|U R U' R'
-02|Bílá vpravo · hrana vpředu, pravá barva nahoře|U' F' U F
-03|Bílá vpředu · hrana vlevo, pravá barva nahoře|F' U' F
-04|Bílá vpravo · hrana vzadu, přední barva nahoře|R U R'
-05|Bílá vpředu · hrana vzadu, přední barva nahoře|U' R U R' U2 R U' R'
-06|Bílá vpravo · hrana vlevo, pravá barva nahoře|U' r U' R' U R U r'
-07|Bílá vpředu · hrana vlevo, přední barva nahoře|U' R U2 R' U2 R U' R'
-08|Bílá vpravo · hrana vzadu, pravá barva nahoře|U F' U2 F U2 F' U F
-09|Bílá vpředu · hrana vzadu, pravá barva nahoře|U' R U' R' U F' U' F
-10|Bílá vpravo · hrana vlevo, přední barva nahoře|U' R U R' U R U R'
-11|Bílá vpředu · hrana vpravo, pravá barva nahoře|U' R U2 R' U F' U' F
-12|Bílá vpravo · hrana vpředu, přední barva nahoře|R U' R' U R U' R' U2 R U' R'
-13|Bílá vpředu · hrana vpředu, pravá barva nahoře|U F' U F U' F' U' F
-14|Bílá vpravo · hrana vpravo, přední barva nahoře|U' R U' R' U R U R'
-15|Bílá vpředu · hrana vpředu, přední barva nahoře|R' D' R U' R' D R U R U' R'
-16|Bílá vpravo · hrana vpravo, pravá barva nahoře|R U' R' U2 F' U' F
-17|Bílá nahoře · hrana vpravo, přední barva nahoře|R U2 R' U' R U R'
-18|Bílá nahoře · hrana vpředu, pravá barva nahoře|F' U2 F U F' U' F
-19|Bílá nahoře · hrana vzadu, přední barva nahoře|U R U2 R' U R U' R'
-20|Bílá nahoře · hrana vlevo, pravá barva nahoře|U' F' U2 F U' F' U F
-21|Bílá nahoře · hrana vlevo, přední barva nahoře|R U' R' U2 R U R'
-22|Bílá nahoře · hrana vzadu, pravá barva nahoře|r U' r' U2 r U r'
-23|Bílá nahoře · hrana vpředu, přední barva nahoře|U R U' R' U' R U' R' U R U' R'
-24|Bílá nahoře · hrana vpravo, pravá barva nahoře|F U R U' R' F' R U' R'
+I|Bílá na boku · horní barvy stejné|U R U' R'
+T|Bílá na boku · horní barvy různé|U' R U' R' U F' U' F
+W|Bílá nahoře · nejprve srovnej hranu podle středu|R U2 R' U' R U R'
 25|Roh ve slotu · bílá dole, hrana vpravo, přední barva nahoře|U' R' F R F' R U R'
 26|Roh ve slotu · bílá dole, hrana vpředu, pravá barva nahoře|U R U' R' F R' F' R
 27|Roh ve slotu · bílá vpředu, hrana vpravo, přední barva nahoře|R U' R' U R U' R'
@@ -298,8 +277,9 @@
 `.trim().split("\n").map(line=>{
     const [id,description,algorithm]=line.split("|");
     const number=Number(id);
-    const group=number<=24?"Oba dílky nahoře":number<=30?"Roh už je ve slotu":number<=36?"Hrana už je ve slotu":"Oba dílky už jsou ve slotech";
-    const level=number<=24?"Oba dílky nahoře":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu";
+    const basic=["I","T","W"].includes(id);
+    const group=basic?"Oba dílky nahoře":number<=30?"Roh už je ve slotu":number<=36?"Hrana už je ve slotu":"Oba dílky už jsou ve slotech";
+    const level=basic?"Základní varianta":number<=36?"Jeden dílek ve slotu":"Oba dílky ve slotu";
     const moves=algorithm.split(/\s+/);
     return {id,group,title:"F2L "+id+" · "+description,level,moves,setup:null,algorithm,description};
   });
@@ -311,7 +291,7 @@
   let f2lDemoCube=createSolvedCube(),f2lPlaybackTimer=null;
   try{f2lProgress=JSON.parse(localStorage.getItem(F2L_PROGRESS_KEY)||"{}");}catch{f2lProgress={};}
   const F2L_GROUP_HINTS={
-    "Oba dílky nahoře":"Roh i hrana jsou v horní vrstvě. Hledáš dvojici pro slot mezi modrou přední a červenou pravou stěnou; sleduj bílou nálepku rohu a orientaci hrany.",
+    "Oba dílky nahoře":"Tady se neuč 24 natočení zvlášť. Stačí rozpoznat tři základní situace: I – bílá je na boku a horní barvy rohu a hrany jsou stejné; T – bílá je na boku a horní barvy jsou různé; W – bílá míří nahoru. Levá a pravá varianta jsou jen zrcadlové. Hranu si srovnej tahem U, U' nebo U2; pokud překáží roh, dočasně ho odsuň, posuň hranu a roh vrať. Drž bílou dole, žlutou nahoře, modrou vpředu a červenou vpravo.",
     "Roh už je ve slotu":"Roh už sedí ve spodním modro-červeném slotu. Opatrně ho vyjmi, spoj s odpovídající hranou a oba dílky vlož společně.",
     "Hrana už je ve slotu":"Hrana už leží ve střední vrstvě modro-červeného slotu. Uvolni ji, spoj s rohem a vrať správně orientovaný pár.",
     "Oba dílky už jsou ve slotech":"Roh i hrana už jsou ve slotu, ale nejsou správně spojené nebo orientované. Vyjmi je, oprav jejich polohu a vlož je společně."
@@ -369,7 +349,7 @@
   }
   function renderF2lCatalog(){
     const root=$("f2lCatalog");if(!root)return;root.innerHTML="";
-    $("f2lMastery").textContent=Object.values(f2lProgress).filter(Boolean).length+" / "+f2lCatalog.length+" zvládnuto";
+    $("f2lMastery").textContent=f2lCatalog.filter(item=>f2lProgress[item.id]).length+" / "+f2lCatalog.length+" zvládnuto";
     [...new Set(f2lCatalog.map(item=>item.group))].forEach(group=>{
       const section=document.createElement("section");section.className="f2l-group";
       const heading=document.createElement("h3");heading.textContent=group;section.appendChild(heading);
