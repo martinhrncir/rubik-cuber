@@ -759,6 +759,16 @@
   renderRecords();
 
   if("serviceWorker" in navigator && location.protocol.startsWith("http")){
-    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+    let refreshing=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(refreshing)return;
+      refreshing=true;
+      window.location.reload();
+    });
+    window.addEventListener("load",()=>{
+      navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"})
+        .then(registration=>registration.update().catch(()=>{}))
+        .catch(()=>{});
+    });
   }
 })();
